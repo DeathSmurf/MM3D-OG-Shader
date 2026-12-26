@@ -1,4 +1,4 @@
-param([ValidatePattern('^\d+\.\d+(\.\d+)?$')][string]$Version = '1.2')
+param([ValidatePattern('^\d+\.\d+(\.\d+)?$')][string]$Version = '1.3')
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest

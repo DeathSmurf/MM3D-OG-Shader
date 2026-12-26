@@ -1,4 +1,4 @@
-MM3D OG-Shader v1.2 | Project Kafei | Windows x64
+MM3D OG-Shader v1.3 | Project Kafei | Windows x64
 Mod de restauración de sombras para The Legend of Zelda: Majora's Mask 3D.
 Texturas y preset: Soska Koyama. Herramienta: deathsmurf.
 ReShade 6.9.1 Addon incluido.
@@ -11,6 +11,8 @@ ESPAÑOL
 5. Pulsa Seleccionar junto a LightingTweaks.ini. Elige 8 o Home para abrir ReShade en el juego.
 6. Para reconstruir el preset original, pulsa el botón amarillo ↻ (Reconstruir preset).
 Indicador del preset: verde = original; naranja = modificado; rojo = no existe.
+Las texturas de Henriko son opcionales. Los iconos de su fila abren su Patreon (izquierda) y su web de texturas (derecha).
+Durante el bloqueo por la ROM, los verificadores quedan grises y vacíos; al desbloquearse recuperan su estado.
 Conserva la carpeta .MM3D-backups para restaurar los archivos.
 
 ENGLISH
@@ -21,6 +23,8 @@ ENGLISH
 5. Click Select for LightingTweaks.ini. Choose 8 or Home to open ReShade in-game.
 6. To restore the original preset, click the yellow ↻ button (Rebuild preset).
 Preset indicator: green = original; orange = modified; red = missing.
+Henriko textures are optional. The row icons open the creator's Patreon (left) and texture-pack website (right).
+Verification circles are gray and empty during the ROM lock and recover their status when unlocked.
 Keep the .MM3D-backups folder to restore files.
 
 PORTUGUÊS
@@ -31,12 +35,16 @@ PORTUGUÊS
 5. Clique em Selecionar ao lado de LightingTweaks.ini. Escolha 8 ou Home para abrir o ReShade no jogo.
 6. Para restaurar o preset original, clique no botão amarelo ↻ (Reconstruir predefinição).
 Indicador do preset: verde = original; laranja = modificado; vermelho = ausente.
+As texturas de Henriko são opcionais. Os ícones abrem o Patreon (esquerda) e o site de texturas (direita) do autor.
+Os indicadores ficam cinzentos e vazios durante o bloqueio da ROM e recuperam o estado ao desbloquear.
 Guarde a pasta .MM3D-backups para restaurar os arquivos.
 
 Fontes / Sources:
 https://gamebanana.com/mods/download/666038#FileInfo_1712251
 https://reshade.me/
 https://reshade.fileion.com/versions
+https://www.henrikomagnifico.com/texture-packs
+https://www.patreon.com/cw/henrikomagnifico
 Licença do ReShade / ReShade license: licenses/ReShade-LICENSE.txt
 
 LICENCIA / LICENSE

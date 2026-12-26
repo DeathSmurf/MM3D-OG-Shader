@@ -16,10 +16,13 @@ Descarga el ZIP de la [última versión](https://github.com/DeathSmurf/MM3D-OG-S
 
 - Instalación y retirada de texturas con copias de seguridad.
 - Configuración de ReShade y del preset `LightingTweaks.ini`.
+- Las texturas de Henriko son opcionales. Su fila incluye el subtítulo «Texturas opcionales» y enlaces al Patreon del autor y a su web de texturas.
+- Si no están presentes, se muestra un círculo naranja con un signo menos y «Opcional»; si se detectan, conservan la verificación verde.
 - Botón amarillo de reconstrucción con símbolo negro, animación de presión y texto emergente suave «Reconstruir preset». Guarda una copia del preset sustituido.
 - Interfaz en 12 idiomas con la preferencia guardada entre sesiones.
 - Bloqueo de operaciones solo mientras se ejecuta una ROM; el launcher puede permanecer abierto. Al cerrar la ROM, el instalador se desbloquea automáticamente.
 - Transiciones suaves de desenfoque y opacidad, con el selector de idioma disponible durante el bloqueo.
+- Los círculos de verificación quedan grises y vacíos durante el bloqueo por la ROM y recuperan sus símbolos y colores al desbloquearse.
 - La verificación se conserva al volver al launcher y se recupera automáticamente si un archivo está ocupado temporalmente.
 - Indicación en el pie: «Probado en Project Kafei v1.2.0».
 
@@ -79,5 +82,6 @@ Las pruebas de integración requieren la ROM cerrada y una instalación de Proje
 
 - Texturas y preset: [GameBanana](https://gamebanana.com/mods/download/666038#FileInfo_1712251).
 - ReShade 6.9.1 Addon: [sitio oficial](https://reshade.me/) · [versiones en Fileion](https://reshade.fileion.com/versions).
+- Texturas opcionales de Henriko: [página web](https://www.henrikomagnifico.com/texture-packs) · [Patreon](https://www.patreon.com/cw/henrikomagnifico). El paquete no está incluido.
 
 La autoría de los componentes originales se conserva. Véase [THIRD_PARTY.md](THIRD_PARTY.md).

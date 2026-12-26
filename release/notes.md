@@ -1,11 +1,11 @@
 ## Español
 
-MM3D OG-Shader v1.2 para Project Kafei.
+MM3D OG-Shader v1.3 para Project Kafei.
 
-- Corregidos los verificadores que se volvían rojos tras cerrar la ROM o reiniciar el instalador con el launcher abierto.
-- Se conserva la última detección verificada y se reintenta automáticamente si un archivo sigue ocupado.
-- LightingTweaks.ini: verde si es original, naranja si está modificado y rojo si falta.
-- Botón amarillo con símbolo negro, animación de presión y texto emergente suave «Reconstruir preset».
+- Subtítulo «Texturas opcionales» únicamente en la fila de Henriko.
+- Acceso al Patreon del autor a la izquierda y a su página de texturas a la derecha.
+- Texturas de Henriko ausentes: círculo naranja con signo menos y estado «Opcional».
+- Durante el bloqueo por la ROM, los seis verificadores quedan grises y vacíos; recuperan sus símbolos y colores al desbloquearse.
 
 Descarga el ZIP, extrae su contenido y consulta Leeme-Readme.txt.
 
@@ -13,12 +13,12 @@ El código original está bajo MIT: puedes modificarlo y redistribuirlo sin pedi
 
 ## English
 
-MM3D OG-Shader v1.2 for Project Kafei.
+MM3D OG-Shader v1.3 for Project Kafei.
 
-- Fixed false red indicators after closing the ROM or restarting the installer while the launcher stays open.
-- The last verified detection is retained, with automatic retries when files remain busy.
-- LightingTweaks.ini: green for the original, orange for a modified file, and red when missing.
-- Yellow rebuild button with a black symbol, press animation, and fading “Rebuild preset” tooltip.
+- “Optional textures” subtitle exclusively in the Henriko row.
+- Creator's Patreon link on the left and texture-pack website link on the right.
+- Missing Henriko textures: orange circle with a minus sign and “Optional” status.
+- During the ROM lock, all six verification circles become gray and empty, then recover their symbols and colors when unlocked.
 
 Download the ZIP, extract its contents, and follow the English instructions in Leeme-Readme.txt.
 

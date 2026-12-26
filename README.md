@@ -16,10 +16,13 @@ Download the ZIP from the [latest release](https://github.com/DeathSmurf/MM3D-OG
 
 - Texture installation and removal with backups.
 - ReShade and `LightingTweaks.ini` preset configuration.
+- Henriko textures are optional. Their row includes the “Optional textures” subtitle and links to the creator's Patreon and texture-pack website.
+- Missing Henriko textures are marked with an orange minus and “Optional”; detected textures keep the green check.
 - Yellow rebuild button with a black symbol, a press animation, and a fading “Rebuild preset” tooltip. The replaced preset is backed up.
 - Interface in 12 languages, with your preference saved between sessions.
 - Installation controls lock only while a ROM is running; the launcher can remain open. Closing the ROM unlocks the installer automatically.
 - Smooth blur and fade transitions, with the language selector still available during the lock.
+- Verification circles become gray and empty during the ROM lock, then recover their verification symbols and colors when it ends.
 - Verification survives returning to the launcher and recovers automatically when files are temporarily busy.
 - Footer label: “Tested on Project Kafei v1.2.0”.
 
@@ -79,5 +82,6 @@ Integration tests require the ROM to be closed and Project Kafei to be installed
 
 - Textures and preset: [GameBanana](https://gamebanana.com/mods/download/666038#FileInfo_1712251).
 - ReShade 6.9.1 Addon: [official website](https://reshade.me/) · [versions on Fileion](https://reshade.fileion.com/versions).
+- Optional Henriko textures: [website](https://www.henrikomagnifico.com/texture-packs) · [Patreon](https://www.patreon.com/cw/henrikomagnifico). The pack is not bundled.
 
 Credit for the original components is preserved. See [THIRD_PARTY.en.md](THIRD_PARTY.en.md).
