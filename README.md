@@ -57,11 +57,11 @@ To include installation and restoration tests:
 
 Integration tests require Project Kafei to be closed and installed in `Documents\Project Kafei`, with Henriko textures in `user\load\textures\0004000000125500`. Operations run on temporary copies. Reports are saved in `build\test-results\`.
 
-## License
+## Forking, redistribution, and license
 
-The original installer code, scripts, interface, translations, and documentation are available under the [MIT License](LICENSE). You may use, fork, modify, and redistribute them, including commercially, without asking permission, provided you retain the copyright and license notices.
+**You may fork, modify, and redistribute the project's original code without asking permission**, including commercially. Credit **DeathSmurf** by retaining the copyright notice and the [MIT License](LICENSE). This license also covers the original scripts, interface, translations, and documentation.
 
-Bundled textures, the preset, ReShade, and third-party artwork retain their own terms. The source mod lists CC BY-NC-ND 4.0; credit alone does not remove its noncommercial and no-derivatives restrictions. See [third-party notices](THIRD_PARTY.en.md).
+**Textures and other third-party resources retain their own licenses.** If your fork or distribution includes textures, the preset, ReShade, or third-party artwork, you must respect their licenses and preserve their authors' credits and notices. The source mod lists CC BY-NC-ND 4.0; attribution alone does not remove its noncommercial and no-derivatives restrictions. See [third-party notices](THIRD_PARTY.en.md).
 
 ## Credits
 

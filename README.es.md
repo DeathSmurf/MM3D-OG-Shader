@@ -57,11 +57,11 @@ Para incluir las pruebas de instalación y restauración:
 
 Las pruebas de integración requieren Project Kafei cerrado y una instalación en `Documentos\Project Kafei`, con las texturas de Henriko en `user\load\textures\0004000000125500`. Las operaciones se realizan sobre copias temporales. Los informes se guardan en `build\test-results\`.
 
-## Licencia
+## Bifurcaciones, redistribución y licencia
 
-El código original del instalador, los scripts, la interfaz, las traducciones y la documentación se distribuyen bajo la [licencia MIT](LICENSE). Puedes usarlos, bifurcarlos, modificarlos y redistribuirlos, incluso comercialmente, sin pedir permiso, conservando los avisos de autoría y licencia.
+**Puedes bifurcar, modificar y redistribuir el código original del proyecto sin pedir permiso**, incluso comercialmente. Da crédito a **DeathSmurf** conservando el aviso de autoría y la [licencia MIT](LICENSE). Esta licencia también cubre los scripts, la interfaz, las traducciones y la documentación originales.
 
-Las texturas, el preset, ReShade y los elementos gráficos de terceros conservan sus propias condiciones. El mod de origen indica CC BY-NC-ND 4.0; dar crédito no elimina sus restricciones de uso comercial y distribución de modificaciones. Consulta los [avisos de terceros](THIRD_PARTY.md).
+**Las texturas y los demás recursos de terceros conservan sus propias licencias.** Si tu bifurcación o distribución incluye texturas, el preset, ReShade o elementos gráficos ajenos, debes respetar sus licencias y conservar los créditos y avisos de sus autores. El mod de origen indica CC BY-NC-ND 4.0; dar crédito no elimina sus restricciones de uso comercial y distribución de modificaciones. Consulta los [avisos de terceros](THIRD_PARTY.md).
 
 ## Créditos
 
