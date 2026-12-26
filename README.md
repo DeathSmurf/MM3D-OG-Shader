@@ -1,6 +1,10 @@
+<p align="center">
+  <img src="docs/images/logo.png" alt="Logo de MM3D OG-Shader" width="240">
+</p>
+
 # MM3D OG-Shader
 
-Herramienta que facilita la instalación del mod de restauración de sombras para **The Legend of Zelda: Majora's Mask 3D**, diseñada especialmente para **Project Kafei**.
+Herramienta que facilita la instalación del mod de restauración de sombras para **The Legend of Zelda: Majora's Mask 3D**, diseñada especialmente para **Project Kafei**. Reúne la instalación de texturas y la configuración de ReShade en una misma interfaz.
 
 ## Descargar
 
@@ -12,6 +16,14 @@ Descarga el ZIP de la [última versión](https://github.com/DeathSmurf/MM3D-OG-S
 - Configuración de ReShade y del preset `LightingTweaks.ini`.
 - Interfaz en 12 idiomas con la preferencia guardada entre sesiones.
 - Bloqueo de operaciones mientras Project Kafei está abierto, con el selector de idioma disponible.
+
+## Interfaz
+
+![Ventana principal de MM3D OG-Shader](docs/images/interfaz.png)
+
+| Selección de idioma | Bloqueo con Project Kafei abierto |
+| --- | --- |
+| ![Selector con los 12 idiomas disponibles](docs/images/idiomas.png) | ![Aviso de bloqueo del instalador](docs/images/bloqueo.png) |
 
 ## Requisitos
 
