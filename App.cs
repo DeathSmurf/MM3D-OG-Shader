@@ -46,7 +46,7 @@ class App {
  var blur=body.Effect as BlurEffect;if(blur!=null){var animation=Fade(blur.Radius,0);animation.Completed+=delegate{if(!locked)body.Effect=null;};blur.BeginAnimation(BlurEffect.RadiusProperty,animation);}
  var screen=(FrameworkElement)w.FindName("lockScreen");screen.IsHitTestVisible=false;
  var fade=Fade(screen.Opacity,0);fade.Completed+=delegate{if(!locked)screen.Visibility=Visibility.Collapsed;};screen.BeginAnimation(UIElement.OpacityProperty,fade);
- path.IsEnabled=B("browse").IsEnabled=!busy;if(!busy)Scan();}
+ path.IsEnabled=B("browse").IsEnabled=!busy;if(!busy){Disable();Status(t[17],true);timer.Stop();timer.Interval=TimeSpan.FromMilliseconds(650);timer.Start();}}
  string[][] strings=Engine.Str("languages.txt").Trim().Split('\n').Select(l=>l.Trim().Split('|')).ToArray();
  string[] t;
  TextBlock[] names=new TextBlock[3],states=new TextBlock[3],checks=new TextBlock[3]; Button[] actions=new Button[3];
@@ -54,7 +54,7 @@ class App {
  TextBlock L(string n){return (TextBlock)w.FindName(n);}
  TextBox path;DispatcherTimer timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(380)};
  static Brush C(string c){return (Brush)new BrushConverter().ConvertFromString(c);}
- static void Mark(TextBlock b,bool ok){b.Text=ok?"✓":"×"; b.FontFamily=new FontFamily("Segoe UI Symbol"); b.FontSize=15;b.FontWeight=FontWeights.Bold;b.TextAlignment=TextAlignment.Center;b.Foreground=Brushes.White;b.Height=22;b.Width=22;var g=new GeometryDrawing(C(ok?"#32762C":"#B03230"),new Pen(C(ok?"#93E971":"#FF746A"),1.5),new EllipseGeometry(new Point(11,11),10,10));b.Background=new DrawingBrush(g);}
+ static void Mark(TextBlock b,bool ok,bool modified=false){b.Text=ok?"✓":"×"; b.FontFamily=new FontFamily("Segoe UI Symbol"); b.FontSize=15;b.FontWeight=FontWeights.Bold;b.TextAlignment=TextAlignment.Center;b.Foreground=Brushes.White;b.Height=22;b.Width=22;var g=new GeometryDrawing(C(modified?"#A46B17":ok?"#32762C":"#B03230"),new Pen(C(modified?"#FFCB6F":ok?"#93E971":"#FF746A"),1.5),new EllipseGeometry(new Point(11,11),10,10));b.Background=new DrawingBrush(g);}
  static void Accent(Button b,bool on){b.Background=C(on?"#F5B343":"#36373B");b.BorderBrush=C(on?"#FFD77F":"#78797C");b.Foreground=on?Brushes.Black:Brushes.White;b.FontWeight=on?FontWeights.SemiBold:FontWeights.Normal;}
  static TextBlock Label(DockPanel p,double width){var b=new TextBlock{VerticalAlignment=VerticalAlignment.Center};var view=new Viewbox{Width=width,Height=33,StretchDirection=StretchDirection.DownOnly,Child=b,HorizontalAlignment=HorizontalAlignment.Left};p.Children.Add(view);return b;}
  void Build(){
@@ -75,8 +75,10 @@ class App {
  B("lang").Click+=delegate{foreach(MenuItem opt in menu.Items)opt.IsChecked=(string)opt.Header==t[0];menu.PlacementTarget=B("lang");menu.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;menu.IsOpen=true;};
  B("browse").Click+=delegate{var d=new OpenFileDialog{Filter="Project Kafei|Project Kafei.exe"};if(d.ShowDialog(w)==true)path.Text=Path.GetDirectoryName(d.FileName);};
  foreach(string n in new[]{"select","reset","eight","home"}){string v=n;B(v).Click+=delegate{Run(v);};}
+ var resetTip=new ToolTip{Style=(Style)w.FindResource("PresetTooltip")};
+ resetTip.Opened+=delegate{resetTip.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(180)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}});};B("reset").ToolTip=resetTip;
  LoadLanguage();path.Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Project Kafei");
- timer.Tick+=delegate{timer.Stop();Scan();};path.TextChanged+=delegate{timer.Stop();Disable();timer.Start();};
+ timer.Tick+=delegate{timer.Stop();Scan();};path.TextChanged+=delegate{timer.Stop();timer.Interval=TimeSpan.FromMilliseconds(380);Disable();timer.Start();};
  w.Activated+=delegate{if(!busy&&w.IsLoaded&&!timer.IsEnabled)Scan();};
  w.Width=Math.Min(810,SystemParameters.WorkArea.Width);w.Height=Math.Min(606,SystemParameters.WorkArea.Height);
  watch.Tick+=delegate{Watch();};w.Closed+=delegate{watch.Stop();timer.Stop();};
@@ -85,17 +87,21 @@ class App {
  void Disable(){foreach(var b in new[]{actions[0],actions[2],B("eight"),B("home"),B("select"),B("reset")})b.IsEnabled=false;}
  void Progress(int n){L("percent").Text=n+"%";((Border)w.FindName("fill")).Width=7.62*n;}
  void Status(string s,bool ok){Mark(L("dot"),ok);L("status").Text=s;L("status").ToolTip=s;}
- void Scan(){if(Blocked())return;try{e=new Engine(path.Text);Render();}catch(Exception ex){e=new Engine("");Render();Status(ex.Message,false);}}
+ void Scan(){if(Blocked())return;try{e=new Engine(path.Text);Render();}catch(Exception ex){
+ int code=ex.HResult&0xFFFF;bool sharing=ex is IOException&&(code==32||code==33||code==2||code==3);
+ if(e==null||!e.Matches(path.Text))e=new Engine("");
+ Render();Disable();Status(sharing?t[17]:ex.Message,false);L("status").ToolTip=ex.Message;
+ if(sharing){timer.Stop();timer.Interval=TimeSpan.FromMilliseconds(700);timer.Start();}}}
  void Render(){
  L("lockTitle").Text=t[31];L("lockText").Text=t[32];
- B("reset").ToolTip=t[33];System.Windows.Automation.AutomationProperties.SetName(B("reset"),t[33]);L("tested").Text=t[34];
+ ((ToolTip)B("reset").ToolTip).Content=t[33];System.Windows.Automation.AutomationProperties.SetName(B("reset"),t[33]);L("tested").Text=t[34];
  w.Title=L("title").Text="MM3D "+t[1];L("languageName").Text=t[0];B("browse").Content=t[2];L("settings").Text=t[10];L("presetLabel").Text=t[11];L("keyLabel").Text=t[12];B("select").Content=t[13];
- bool ok=e.valid;Mark(L("valid"),ok);Mark(L("presetOk"),e.selected);var vals=new[]{e.rs,e.hen,e.installed};
+ bool ok=e.valid;Mark(L("valid"),ok);Mark(L("presetOk"),e.preset!=PresetKind.Missing,e.preset==PresetKind.Modified);L("presetOk").ToolTip=t[e.preset==PresetKind.Original?35:e.preset==PresetKind.Modified?36:37];var vals=new[]{e.rs,e.hen,e.installed};
  for(int i=0;i<3;i++){names[i].Text=new[]{"ReShade",t[3],t[28]}[i];Mark(checks[i],vals[i]);states[i].Text=i==2&&e.partial?t[21]:t[vals[i]?(i==1?5:4):(i==1?7:6)];if(i!=1){bool remove=i==0?e.rs:e.managed;actions[i].Content=i==2&&e.external?t[26]:i==2?t[remove?30:29]:t[remove?9:8];Accent(actions[i],!remove&&i==2);}}
  actions[0].IsEnabled=B("reset").IsEnabled=ok;actions[2].IsEnabled=ok&&e.id!=null&&!e.external;
  B("select").IsEnabled=B("eight").IsEnabled=B("home").IsEnabled=ok&&e.rs;
  Accent(B("eight"),e.key==56);Accent(B("home"),e.key==36);
- L("operation").Text=ok?t[14]:t[17];Progress(ok?100:0);Status(!ok?t[16]:e.id==null?t[23]:t[15],ok&&e.id!=null);}
+ L("operation").Text=ok?t[14]:t[17];Progress(ok?100:0);Status(!ok?t[16]:e.id==null?t[23]:t[15],ok&&e.id!=null);if(busy||timer.IsEnabled)Disable();}
  async void Run(string mode){
  if(busy||locked||timer.IsEnabled||Blocked())return;busy=true;Disable();path.IsEnabled=B("browse").IsEnabled=B("lang").IsEnabled=false;
  try{
@@ -142,6 +148,10 @@ class App {
  static void Capture(Visual visual,string file){
  var image=new RenderTargetBitmap(810,606,96,96,PixelFormats.Pbgra32);image.Render(visual);
  var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(image));using(var stream=File.Create(file))encoder.Save(stream);}
+ static void CheckPreset(App app,PresetKind expected,string color){
+ app.Scan();if(app.e.preset!=expected||app.L("presetOk").Text!=(expected==PresetKind.Missing?"×":"✓"))throw new Exception("Preset state: "+expected);
+ var brush=(DrawingBrush)app.L("presetOk").Background;var drawing=(GeometryDrawing)brush.Drawing;
+ if(((SolidColorBrush)drawing.Brush).Color!=((SolidColorBrush)C(color)).Color)throw new Exception("Preset indicator color: "+expected);}
  static void TestV11(){
  var previousContext=System.Threading.SynchronizationContext.Current;System.Threading.SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
  var folder=Path.Combine(Path.GetTempPath(),"MM3D-v11-test-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(folder);
@@ -156,8 +166,8 @@ class App {
  native.Hide();if(GameActivity.ForProcesses(pid))throw new Exception("Hidden inactive game window");native.Close();native=null;
  app.Build();app.w.WindowStartupLocation=WindowStartupLocation.Manual;app.w.Left=-10000;app.w.Top=-10000;app.w.Show();app.w.UpdateLayout();
  foreach(var language in app.strings){
- if(language.Length!=35)throw new Exception("Translation fields: "+language[0]);app.t=language;app.Render();
- if((string)app.B("reset").ToolTip!=language[33]||app.L("tested").Text!=language[34]||!app.L("tested").Text.Contains("v1.2.0"))throw new Exception("New translations: "+language[0]);}
+ if(language.Length!=38)throw new Exception("Translation fields: "+language[0]);app.t=language;app.Render();
+ if((string)((ToolTip)app.B("reset").ToolTip).Content!=language[33]||app.L("tested").Text!=language[34]||!app.L("tested").Text.Contains("v1.2.0"))throw new Exception("New translations: "+language[0]);}
  app.t=app.strings[1];app.Render();
  string game=Path.Combine(folder,"game");Directory.CreateDirectory(game);
  File.Copy(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Project Kafei","Project Kafei.exe"),Path.Combine(game,"Project Kafei.exe"));
@@ -170,6 +180,22 @@ class App {
  if(!File.ReadAllBytes(backup).SequenceEqual(custom)||File.Exists(Path.Combine(game,"ReShade.ini")))throw new Exception("Reset backup or unrelated configuration");
  File.Delete(preset);app.B("reset").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));for(int i=0;i<200&&app.busy;i++)Pump(25);
  if(app.busy||!File.ReadAllBytes(preset).SequenceEqual(Engine.Bytes("LightingTweaks.ini")))throw new Exception("Reset button did not recreate missing preset");
+ CheckPreset(app,PresetKind.Original,"#32762C");File.WriteAllText(preset,"customized preset");CheckPreset(app,PresetKind.Modified,"#A46B17");
+ File.Delete(preset);CheckPreset(app,PresetKind.Missing,"#B03230");File.WriteAllBytes(preset,Engine.Bytes("LightingTweaks.ini"));
+ Tests.ScanLocks(game);app.Scan();
+ string log=Path.Combine(game,@"user\log\azahar_log.txt");
+ using(var writer=new FileStream(log,FileMode.Open,FileAccess.ReadWrite,FileShare.ReadWrite|FileShare.Delete)){
+ running=true;app.Watch();running=false;app.Watch();PumpUntil(()=>!app.timer.IsEnabled);
+ if(!app.e.valid||!app.e.hen||app.e.id!="0004000000125500")throw new Exception("Detection must survive unlocking with open log");
+ startup=new App(Path.Combine(folder,"restart","language.txt"),()=>false);startup.Build();startup.path.Text=game;PumpUntil(()=>!startup.timer.IsEnabled);
+ if(!startup.e.valid||!startup.e.hen)throw new Exception("Detection must survive installer restart with open log");startup.w.Close();startup=null;}
+ string ini=Path.Combine(game,"ReShade.ini");File.WriteAllText(ini,"[INPUT]\r\nKeyOverlay=36,0,0,0\r\n");File.WriteAllText(Path.Combine(game,"ReShade2.ini"),File.ReadAllText(ini));app.Scan();
+ var verified=app.e;using(var writer=new FileStream(ini,FileMode.Open,FileAccess.ReadWrite,FileShare.None)){
+ app.Scan();if(!Object.ReferenceEquals(verified,app.e)||!app.e.valid||!app.e.hen||!app.timer.IsEnabled||app.B("reset").IsEnabled)throw new Exception("Busy file must retain verified snapshot and schedule retry");}
+ PumpUntil(()=>!app.timer.IsEnabled);if(app.timer.IsEnabled||!app.e.valid||!app.e.hen||!app.B("reset").IsEnabled)throw new Exception("Automatic detection retry must recover");
+ if(((SolidColorBrush)app.B("reset").Background).Color!=((SolidColorBrush)C("#F5B343")).Color||app.B("reset").Foreground!=Brushes.Black)throw new Exception("Rebuild button palette");
+ var tip=(ToolTip)app.B("reset").ToolTip;tip.PlacementTarget=app.B("reset");tip.IsOpen=true;PumpUntil(()=>tip.HasAnimatedProperties);
+ if(!tip.HasAnimatedProperties)throw new Exception("Preset tooltip fade");PumpUntil(()=>tip.Opacity>=0.99);tip.IsOpen=false;
  app.path.Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Project Kafei");Pump(500);app.w.UpdateLayout();Capture(app.w,"v1.1-preview.png");
  running=true;app.Watch();var body=(FrameworkElement)app.w.FindName("workspace");var blur=body.Effect as BlurEffect;var screen=(FrameworkElement)app.w.FindName("lockScreen");
  if(!app.locked||body.IsEnabled||blur==null||!blur.HasAnimatedProperties||!app.B("lang").IsEnabled)throw new Exception("ROM lock transition");
@@ -182,11 +208,11 @@ class App {
  running=false;app.Watch();PumpUntil(()=>body.Effect==null&&screen.Visibility==Visibility.Collapsed);
  startup=new App(Path.Combine(folder,"startup","language.txt"),()=>true);startup.Build();
  if(!startup.locked||!startup.B("lang").IsEnabled)throw new Exception("ROM running before installer startup");
- File.WriteAllText("ui-test.txt","Launcher, game, minimized and hidden window detection: OK\r\nReset button replaces damaged and missing presets, preserving backup: OK\r\nReset tooltip and compatibility footer: 12/12 languages OK\r\nGradual blur and overlay, unlock and interrupted transitions: OK\r\nStartup ROM lock and language selector: OK\r\n");
+ File.WriteAllText("ui-test.txt","Launcher, game, minimized and hidden window detection: OK\r\nReset button replaces damaged and missing presets, preserving backup: OK\r\nRebuild tooltip, compatibility footer and preset labels: 12/12 languages OK\r\nGradual blur and overlay, unlock and interrupted transitions: OK\r\nStartup ROM lock and language selector: OK\r\nShared/exclusive logs, log rotation, unlock and installer restart: OK\r\nVerified snapshot retained on busy configuration; automatic retry: OK\r\nOriginal/modified/missing preset indicators: green/orange/red OK\r\nRebuild button colors and tooltip fade: OK\r\n");
  }finally{if(startup!=null&&startup.w!=null)startup.w.Close();if(native!=null)native.Close();if(app.w!=null)app.w.Close();if(Directory.Exists(folder))Directory.Delete(folder,true);System.Threading.SynchronizationContext.SetSynchronizationContext(previousContext);}}
  void Test(){
  var r=new System.Text.StringBuilder();r.AppendLine("real "+e.valid+" "+e.id+" "+e.rs+" "+e.hen+" "+e.selected+" "+e.key);
- foreach(var l in strings){if(l.Length!=35)throw new Exception(l[0]);t=l;Render();if(actions[2].Content.ToString()!=l[e.external?26:e.managed?30:29]||names[2].Text!=l[28])throw new Exception(l[0]);}
+ foreach(var l in strings){if(l.Length!=38)throw new Exception(l[0]);t=l;Render();if(actions[2].Content.ToString()!=l[e.external?26:e.managed?30:29]||names[2].Text!=l[28])throw new Exception(l[0]);}
  t=strings[0];Render();w.Show();w.UpdateLayout();var bmp=new RenderTargetBitmap(810,606,96,96,PixelFormats.Pbgra32);bmp.Render(w);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bmp));using(var fs=File.Create("preview.png"))encoder.Save(fs);
  B("lang").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));menu.UpdateLayout();
  var pic=new RenderTargetBitmap(180,410,96,96,PixelFormats.Pbgra32);pic.Render(menu);var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(pic));using(var fs=File.Create("menu.png"))png.Save(fs);menu.IsOpen=false;w.Hide();

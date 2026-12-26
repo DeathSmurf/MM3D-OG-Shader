@@ -3,6 +3,24 @@ using System.IO;
 using System.Linq;
 using System.Text;
 class Tests{
+ public static void ScanLocks(string game){
+ string user=Path.Combine(game,"user"),id="0004000000125500";
+ string textures=Path.Combine(user,"load","textures",id),config=Path.Combine(user,"config","qt-config.ini"),log=Path.Combine(user,"log","azahar_log.txt");
+ Directory.CreateDirectory(textures);Directory.CreateDirectory(Path.GetDirectoryName(config));Directory.CreateDirectory(Path.GetDirectoryName(log));
+ File.WriteAllText(config,"[Utility]\r\ncustom_textures=true\r\n");File.WriteAllText(Path.Combine(textures,"pack.json"),"{\"author\":\"Henriko\"}");
+ File.WriteAllBytes(Path.Combine(textures,Engine.files[0]),Engine.Bytes("png/"+Engine.files[0]));
+ File.WriteAllText(log,"Program ID: "+id+"\r\n");
+ using(var writer=new FileStream(log,FileMode.Open,FileAccess.ReadWrite,FileShare.ReadWrite|FileShare.Delete)){
+ bool reproduced=false;try{File.ReadAllText(log);}catch(IOException error){reproduced=(error.HResult&0xFFFF)==32;}
+ if(!reproduced)throw new Exception("Expected legacy log sharing regression");
+ var detected=new Engine(game);if(!detected.valid||detected.id!=id||!detected.hen)throw new Exception("Shared emulator log must not invalidate installation");
+ File.Move(log,log+".old");File.WriteAllText(log,"Program ID: "+id+"\r\n");
+ if(new Engine(game).id!=id)throw new Exception("Log rotation");}
+ using(var writer=new FileStream(log,FileMode.Open,FileAccess.ReadWrite,FileShare.None)){
+ var detected=new Engine(game);if(!detected.valid||detected.id!=id||!detected.hen)throw new Exception("Exclusive optional log must use texture folder fallback");}
+ using(var writer=new FileStream(config,FileMode.Open,FileAccess.ReadWrite,FileShare.ReadWrite|FileShare.Delete)){
+ if(Engine.Get(config,"Utility","custom_textures")!="true")throw new Exception("Shared configuration read");}
+ }
  public static void Resources(){
  var folder=Path.Combine(Path.GetTempPath(),"MM3D-resource-test-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(folder);
  try{

@@ -10,6 +10,8 @@ using System.Security.Cryptography;
 using Microsoft.Win32;
 using P=System.IO.Path;
 
+enum PresetKind {Missing,Original,Modified}
+
 class Engine {
  public const string ReShadeSetup="ReShade_Setup_6.9.1_Addon.exe";
  public static ZipArchive data=new ZipArchive(typeof(Engine).Assembly.GetManifestResourceStream("data"));
@@ -18,13 +20,25 @@ class Engine {
  public string root,exe,id,dir,qt,store;
  public string[] ini;
  public bool valid,hen,rs,installed,selected,managed,partial,external;
+ public PresetKind preset;
  public int key;
  public Action<int,int> progress=delegate{};
  public static string[] files=data.Entries.Where(x=>x.FullName.StartsWith("png/")).Select(x=>x.Name).ToArray();
  public static string Hash(byte[] b){using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(b)).Replace("-","");}
  static string Digest(string f){return File.Exists(f)?Hash(File.ReadAllBytes(f)):"-";}
  static string Tex(string f){return Regex.Match(P.GetFileName(f),@"(?i)^tex1_\d+x\d+_([a-f0-9]{16})_").Groups[1].Value.ToUpperInvariant();}
- public static string Read(string f){return File.Exists(f)?File.ReadAllText(f):"";}
+ public static string Read(string f){
+ if(!File.Exists(f))return "";
+ using(var stream=new FileStream(f,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))
+ using(var reader=new StreamReader(stream,Encoding.UTF8,true))return reader.ReadToEnd();}
+ static string ReadLog(string f){try{return Read(f);}catch(IOException){return "";}catch(UnauthorizedAccessException){return "";}}
+ public static byte[] ReadSharedBytes(string f){
+ using(var stream=new FileStream(f,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))
+ using(var buffer=new MemoryStream()){stream.CopyTo(buffer);return buffer.ToArray();}}
+ public static PresetKind PresetStatus(string file){
+ if(!File.Exists(file))return PresetKind.Missing;
+ try{return ReadSharedBytes(file).SequenceEqual(Bytes("LightingTweaks.ini"))?PresetKind.Original:PresetKind.Modified;}
+ catch(FileNotFoundException){return PresetKind.Missing;}}
  static string Section(string s,string group){return @"(?ims)^\["+Regex.Escape(group)+@"\][^\r\n]*\r?\n(?<body>.*?)(?=^\[|\z)";}
  public static string Get(string f,string group,string name){
  var m=Regex.Match(Read(f),Section("",group));return Regex.Match(m.Groups["body"].Value,@"(?im)^"+Regex.Escape(name)+@"[ \t]*=[ \t]*([^\r\n]*)").Groups[1].Value.Trim().Trim('"');}
@@ -40,10 +54,11 @@ class Engine {
  if(!File.Exists(exe)|| (File.Exists(path)&&!Same(path,exe)) || FileVersionInfo.GetVersionInfo(exe).ProductName!="Project Kafei")return;
  string user=P.Combine(root,"user");if(Directory.Exists(P.Combine(root,"recompdata","user")))user=P.Combine(root,"recompdata","user");
  qt=P.Combine(user,@"config\qt-config.ini");store=P.Combine(root,".MM3D-backups");ini=new[]{P.Combine(root,"ReShade.ini"),P.Combine(root,"ReShade2.ini")};
- var matches=Regex.Matches(Read(P.Combine(user,@"log\azahar_log.txt")),@"(?i)Program ID:\s*(0004000000(?:125500|125600|0D6E00))");
+ var matches=Regex.Matches(ReadLog(P.Combine(user,@"log\azahar_log.txt")),@"(?i)Program ID:\s*(0004000000(?:125500|125600|0D6E00))");
  var tex=P.Combine(user,@"load\textures");var ids=Directory.Exists(tex)?Directory.GetDirectories(tex).Select(P.GetFileName).Where(x=>Regex.IsMatch(x,"(?i)^0004000000(125500|125600|0D6E00)$")).ToArray():new string[0];
  id=matches.Count>0?matches[matches.Count-1].Groups[1].Value.ToUpperInvariant():ids.Length==1?ids[0]:null;
  valid=true;
+ preset=PresetStatus(P.Combine(root,"LightingTweaks.ini"));
  if(id!=null){dir=P.Combine(tex,id);hen=Read(P.Combine(dir,"pack.json")).IndexOf("Henriko",StringComparison.OrdinalIgnoreCase)>=0&&Directory.Exists(dir)&&Directory.EnumerateFiles(dir,"*.png",SearchOption.AllDirectories).Any();
  managed=Directory.Exists(J("textures-"+id));var dest=P.Combine(dir,"Soska_MM3D");
  var found=Directory.Exists(dir)?new HashSet<string>(Directory.GetFiles(dir,"*.png",SearchOption.AllDirectories).Select(P.GetFileName),StringComparer.OrdinalIgnoreCase):new HashSet<string>();
@@ -60,6 +75,7 @@ class Engine {
  public static bool ReShadeEnabled(string exe,string applications,int major){
  // ReShade 6 enables Vulkan per application through its local configuration file.
  return major>=6?File.Exists(P.Combine(P.GetDirectoryName(exe),"ReShade.ini")):Regex.Split(Read(applications),@"[=,\r\n;]").Any(x=>Same(x.Trim(),exe));}
+ public bool Matches(string path){return valid&&(Same(root,path.Trim().Trim('"'))||Same(exe,path.Trim().Trim('"')));}
  static bool Same(string a,string b){try{return a.Length>0&&String.Equals(P.GetFullPath(a),P.GetFullPath(b),StringComparison.OrdinalIgnoreCase);}catch{return false;}}
  public string J(string name){return P.Combine(store,name);}
  void Guard(string f){var p=P.GetFullPath(f);if(!p.StartsWith(root.TrimEnd('\\')+"\\",StringComparison.OrdinalIgnoreCase))throw new IOException(p);

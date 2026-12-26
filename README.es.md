@@ -16,11 +16,20 @@ Descarga el ZIP de la [última versión](https://github.com/DeathSmurf/MM3D-OG-S
 
 - Instalación y retirada de texturas con copias de seguridad.
 - Configuración de ReShade y del preset `LightingTweaks.ini`.
-- Botón para restablecer el `LightingTweaks.ini` original, con copia de seguridad del archivo sustituido.
+- Botón amarillo de reconstrucción con símbolo negro, animación de presión y texto emergente suave «Reconstruir preset». Guarda una copia del preset sustituido.
 - Interfaz en 12 idiomas con la preferencia guardada entre sesiones.
 - Bloqueo de operaciones solo mientras se ejecuta una ROM; el launcher puede permanecer abierto. Al cerrar la ROM, el instalador se desbloquea automáticamente.
 - Transiciones suaves de desenfoque y opacidad, con el selector de idioma disponible durante el bloqueo.
+- La verificación se conserva al volver al launcher y se recupera automáticamente si un archivo está ocupado temporalmente.
 - Indicación en el pie: «Probado en Project Kafei v1.2.0».
+
+El indicador de `LightingTweaks.ini` refleja el archivo, independientemente de su selección en ReShade:
+
+| Indicador | Estado del archivo |
+| --- | --- |
+| Verde ✓ | Coincide con el preset original. |
+| Naranja ✓ | Existe, pero es diferente del original. |
+| Rojo × | No se encuentra el archivo. |
 
 ## Interfaz
 

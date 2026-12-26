@@ -1,4 +1,4 @@
-MM3D OG-Shader v1.1 | Project Kafei | Windows x64
+MM3D OG-Shader v1.2 | Project Kafei | Windows x64
 Mod de restauración de sombras para The Legend of Zelda: Majora's Mask 3D.
 Texturas y preset: Soska Koyama. Herramienta: deathsmurf.
 ReShade 6.9.1 Addon incluido.
@@ -9,7 +9,8 @@ ESPAÑOL
 3. Pulsa Colocar para instalar las texturas. Quitar restaura los archivos sustituidos.
 4. Si necesitas ReShade, pulsa Instalar y elige Vulkan, SweetFX, qUINT y prod80.
 5. Pulsa Seleccionar junto a LightingTweaks.ini. Elige 8 o Home para abrir ReShade en el juego.
-6. Para reconstruir el preset original, pulsa el botón ↻ a la izquierda del campo LightingTweaks.ini (Restablecer).
+6. Para reconstruir el preset original, pulsa el botón amarillo ↻ (Reconstruir preset).
+Indicador del preset: verde = original; naranja = modificado; rojo = no existe.
 Conserva la carpeta .MM3D-backups para restaurar los archivos.
 
 ENGLISH
@@ -18,7 +19,8 @@ ENGLISH
 3. Click Apply to install the textures. Remove restores replaced files.
 4. If you need ReShade, click Install and choose Vulkan, SweetFX, qUINT and prod80.
 5. Click Select for LightingTweaks.ini. Choose 8 or Home to open ReShade in-game.
-6. To restore the original preset, click ↻ to the left of the LightingTweaks.ini field (Reset).
+6. To restore the original preset, click the yellow ↻ button (Rebuild preset).
+Preset indicator: green = original; orange = modified; red = missing.
 Keep the .MM3D-backups folder to restore files.
 
 PORTUGUÊS
@@ -27,7 +29,8 @@ PORTUGUÊS
 3. Clique em Aplicar para instalar as texturas. Remover restaura os arquivos substituídos.
 4. Se precisar do ReShade, clique em Instalar e escolha Vulkan, SweetFX, qUINT e prod80.
 5. Clique em Selecionar ao lado de LightingTweaks.ini. Escolha 8 ou Home para abrir o ReShade no jogo.
-6. Para restaurar o preset original, clique em ↻ à esquerda do campo LightingTweaks.ini (Redefinir).
+6. Para restaurar o preset original, clique no botão amarelo ↻ (Reconstruir predefinição).
+Indicador do preset: verde = original; laranja = modificado; vermelho = ausente.
 Guarde a pasta .MM3D-backups para restaurar os arquivos.
 
 Fontes / Sources:

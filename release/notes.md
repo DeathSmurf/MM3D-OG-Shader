@@ -1,11 +1,11 @@
 ## Español
 
-MM3D OG-Shader v1.1 para Project Kafei.
+MM3D OG-Shader v1.2 para Project Kafei.
 
-- Botón junto al campo del preset para restablecer el LightingTweaks.ini original y guardar una copia del archivo sustituido.
-- El launcher puede permanecer abierto. Las operaciones se bloquean solo mientras se ejecuta la ROM y se habilitan automáticamente al cerrarla.
-- Transiciones suaves de desenfoque y opacidad al entrar y salir del bloqueo.
-- Indicación traducida en el pie: «Probado en Project Kafei v1.2.0».
+- Corregidos los verificadores que se volvían rojos tras cerrar la ROM o reiniciar el instalador con el launcher abierto.
+- Se conserva la última detección verificada y se reintenta automáticamente si un archivo sigue ocupado.
+- LightingTweaks.ini: verde si es original, naranja si está modificado y rojo si falta.
+- Botón amarillo con símbolo negro, animación de presión y texto emergente suave «Reconstruir preset».
 
 Descarga el ZIP, extrae su contenido y consulta Leeme-Readme.txt.
 
@@ -13,12 +13,12 @@ El código original está bajo MIT: puedes modificarlo y redistribuirlo sin pedi
 
 ## English
 
-MM3D OG-Shader v1.1 for Project Kafei.
+MM3D OG-Shader v1.2 for Project Kafei.
 
-- Reset button beside the preset field restores the original LightingTweaks.ini and backs up the replaced file.
-- The launcher can stay open. Installation controls lock only while a ROM is running and unlock automatically when it closes.
-- Smooth blur and fade transitions when entering or leaving the lock screen.
-- Localized footer label: “Tested on Project Kafei v1.2.0”.
+- Fixed false red indicators after closing the ROM or restarting the installer while the launcher stays open.
+- The last verified detection is retained, with automatic retries when files remain busy.
+- LightingTweaks.ini: green for the original, orange for a modified file, and red when missing.
+- Yellow rebuild button with a black symbol, press animation, and fading “Rebuild preset” tooltip.
 
 Download the ZIP, extract its contents, and follow the English instructions in Leeme-Readme.txt.
 
