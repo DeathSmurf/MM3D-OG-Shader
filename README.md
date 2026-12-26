@@ -1,65 +1,65 @@
 <p align="center">
-  <img src="docs/images/logo.png" alt="Logo de MM3D OG-Shader" width="240">
+  <img src="docs/images/logo.png" alt="MM3D OG-Shader logo" width="240">
 </p>
 
 # MM3D OG-Shader
 
-**Español** | [English](README.en.md)
+**English** | [Español](README.es.md)
 
-Herramienta que facilita la instalación del mod de restauración de sombras para **The Legend of Zelda: Majora's Mask 3D**, diseñada especialmente para **Project Kafei**. Reúne la instalación de texturas y la configuración de ReShade en una misma interfaz.
+A tool that simplifies installing the shadow restoration mod for **The Legend of Zelda: Majora's Mask 3D**, designed specifically for **Project Kafei**. It brings texture installation and ReShade configuration together in one interface.
 
-## Descargar
+## Download
 
-Descarga el ZIP de la [última versión](https://github.com/DeathSmurf/MM3D-OG-Shader/releases/latest), extrae su contenido y sigue `Leeme-Readme.txt`.
+Download the ZIP from the [latest release](https://github.com/DeathSmurf/MM3D-OG-Shader/releases/latest), extract its contents, and follow the English instructions in `Leeme-Readme.txt`.
 
-## Funciones
+## Features
 
-- Instalación y retirada de texturas con copias de seguridad.
-- Configuración de ReShade y del preset `LightingTweaks.ini`.
-- Interfaz en 12 idiomas con la preferencia guardada entre sesiones.
-- Bloqueo de operaciones mientras Project Kafei está abierto, con el selector de idioma disponible.
+- Texture installation and removal with backups.
+- ReShade and `LightingTweaks.ini` preset configuration.
+- Interface in 12 languages, with your preference saved between sessions.
+- Installation controls locked while Project Kafei is running, with the language selector still available.
 
-## Interfaz
+## Interface
 
-![Ventana principal de MM3D OG-Shader](docs/images/interfaz.png)
+![MM3D OG-Shader main window](docs/images/interfaz.png)
 
-| Selección de idioma | Bloqueo con Project Kafei abierto |
+| Language selection | Installer locked while Project Kafei is running |
 | --- | --- |
-| ![Selector con los 12 idiomas disponibles](docs/images/idiomas.png) | ![Aviso de bloqueo del instalador](docs/images/bloqueo.png) |
+| ![Language selector with 12 available languages](docs/images/idiomas.png) | ![Installer lock message](docs/images/bloqueo.png) |
 
-## Requisitos
+## Requirements
 
-Windows de 64 bits y .NET Framework 4.8 con WPF. La compilación requiere PowerShell 5.1 o posterior. Para utilizar la herramienta se requiere una instalación de Project Kafei y el juego, que no están incluidos.
+64-bit Windows and .NET Framework 4.8 with WPF. Building requires PowerShell 5.1 or later. Using the tool requires an installation of Project Kafei and the game, neither of which is included.
 
-## Compilar
+## Build
 
-Desde PowerShell, en la carpeta del repositorio:
+Run the following in PowerShell from the repository folder:
 
 ```powershell
 .\compile.ps1
 ```
 
-El ejecutable se genera en `dist\MM3D OG-Shader.exe`, con los recursos integrados. La compilación utiliza `data.zip` e incorpora las versiones actuales de `window.xaml` y `languages.txt`.
+The executable is generated at `dist\MM3D OG-Shader.exe`, with resources embedded. The build uses `data.zip` and includes the current versions of `window.xaml` and `languages.txt`.
 
-Para generar el ZIP de distribución: `.\package.ps1`.
+To create the distribution ZIP, run `.\package.ps1`.
 
-## Pruebas
+## Tests
 
 ```powershell
 .\test.ps1
 ```
 
-Para incluir las pruebas de instalación y restauración:
+To include installation and restoration tests:
 
 ```powershell
 .\test.ps1 -Integration
 ```
 
-Las pruebas de integración requieren Project Kafei cerrado y una instalación en `Documentos\Project Kafei`, con las texturas de Henriko en `user\load\textures\0004000000125500`. Las operaciones se realizan sobre copias temporales. Los informes se guardan en `build\test-results\`.
+Integration tests require Project Kafei to be closed and installed in `Documents\Project Kafei`, with Henriko textures in `user\load\textures\0004000000125500`. Operations run on temporary copies. Reports are saved in `build\test-results\`.
 
-## Créditos
+## Credits
 
-- Texturas y preset: [GameBanana](https://gamebanana.com/mods/download/666038#FileInfo_1712251).
-- ReShade 6.9.1 Addon: [sitio oficial](https://reshade.me/) · [versiones en Fileion](https://reshade.fileion.com/versions).
+- Textures and preset: [GameBanana](https://gamebanana.com/mods/download/666038#FileInfo_1712251).
+- ReShade 6.9.1 Addon: [official website](https://reshade.me/) · [versions on Fileion](https://reshade.fileion.com/versions).
 
-La autoría de los componentes originales se conserva. Véase [THIRD_PARTY.md](THIRD_PARTY.md).
+Credit for the original components is preserved. See [THIRD_PARTY.en.md](THIRD_PARTY.en.md).
