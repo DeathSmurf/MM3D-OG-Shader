@@ -1,0 +1,20 @@
+# Archivos generados por la compilacion y las pruebas
+/build/
+/dist/
+*.exe
+*.pdb
+/error.txt
+/test.txt
+/language-test.txt
+/preview.png
+/menu.png
+
+# Configuracion local y archivos temporales
+/.vs/
+/.vscode/
+__pycache__/
+*.pyc
+*.tmp
+*.log
+Thumbs.db
+Desktop.ini

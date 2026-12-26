@@ -1,0 +1,28 @@
+param([switch]$Integration)
+
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+& (Join-Path $PSScriptRoot 'compile.ps1')
+
+$executable = Join-Path $PSScriptRoot 'dist\MM3D OG-Shader.exe'
+$resultsDirectory = Join-Path $PSScriptRoot 'build\test-results'
+[void](New-Item -ItemType Directory -Path $resultsDirectory -Force)
+$cases = @(@{ Argument = '--test-language'; Report = 'language-test.txt' })
+if ($Integration) {
+    $cases += @{ Argument = '--test'; Report = 'test.txt' }
+}
+foreach ($case in $cases) {
+    $report = Join-Path $resultsDirectory $case.Report
+    $errorReport = Join-Path $resultsDirectory 'error.txt'
+    foreach ($previous in @($report, $errorReport)) {
+        if (Test-Path -LiteralPath $previous) { Remove-Item -LiteralPath $previous }
+    }
+    $process = Start-Process -FilePath $executable -ArgumentList $case.Argument `
+        -WorkingDirectory $resultsDirectory -WindowStyle Hidden -Wait -PassThru
+    if ($process.ExitCode -ne 0) {
+        if (Test-Path -LiteralPath $errorReport) { Get-Content -LiteralPath $errorReport | Write-Host }
+        throw "Tests failed: $($case.Argument) (exit $($process.ExitCode))."
+    }
+    if (-not (Test-Path -LiteralPath $report)) { throw "Test report missing: $report" }
+    Get-Content -LiteralPath $report | Write-Host
+}

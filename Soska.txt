@@ -1,0 +1,18 @@
+to install:
+
+1. open azahar/citra
+2. right click mm3d and select "open custom texture location"
+3. paste the texture files into that folder
+
+
+if you haven't already activated custom textures:
+
+1. click "emulation" on top of citra, then configure
+2. go to graphics
+3. at the bottom under utility, check the box labeled "use custom textures"
+4. select "preload custom textures" as well to avoid texture flashing in loading zones
+
+
+i'm sorry about how many separate folders there are, i wanted everything organized
+
+pack by Soska Koyama :p
