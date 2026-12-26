@@ -31,4 +31,9 @@ Fontes / Sources:
 https://gamebanana.com/mods/download/666038#FileInfo_1712251
 https://reshade.me/
 https://reshade.fileion.com/versions
-Licença do ReShade / ReShade license: ReShade-LICENSE.txt
+Licença do ReShade / ReShade license: licenses/ReShade-LICENSE.txt
+
+LICENCIA / LICENSE
+Código original de deathsmurf: MIT. Puedes modificarlo y redistribuirlo sin pedir permiso, conservando los avisos de autoría y licencia.
+Original code by deathsmurf: MIT. You may modify and redistribute it without asking permission, retaining the copyright and license notices.
+Recursos de terceros / Third-party resources: THIRD_PARTY.md / THIRD_PARTY.en.md.

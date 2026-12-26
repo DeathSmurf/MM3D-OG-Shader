@@ -9,6 +9,8 @@ Primera versión pública de MM3D OG-Shader para Project Kafei.
 
 Descarga el ZIP, extrae su contenido y consulta Leeme-Readme.txt.
 
+El código original está bajo MIT: puedes modificarlo y redistribuirlo sin pedir permiso, conservando el crédito y la licencia. Los recursos de terceros mantienen sus condiciones originales; el ZIP incluye los avisos correspondientes.
+
 ## English
 
 First public release of MM3D OG-Shader for Project Kafei.
@@ -19,3 +21,5 @@ First public release of MM3D OG-Shader for Project Kafei.
 - Language selector available while the installer is locked because Project Kafei is running.
 
 Download the ZIP, extract its contents, and follow the English instructions in Leeme-Readme.txt.
+
+The original code is MIT-licensed: you may modify and redistribute it without asking permission, retaining the copyright and license notices. Third-party resources retain their own terms; the ZIP includes the applicable notices.

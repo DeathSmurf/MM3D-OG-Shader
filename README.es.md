@@ -57,6 +57,12 @@ Para incluir las pruebas de instalación y restauración:
 
 Las pruebas de integración requieren Project Kafei cerrado y una instalación en `Documentos\Project Kafei`, con las texturas de Henriko en `user\load\textures\0004000000125500`. Las operaciones se realizan sobre copias temporales. Los informes se guardan en `build\test-results\`.
 
+## Licencia
+
+El código original del instalador, los scripts, la interfaz, las traducciones y la documentación se distribuyen bajo la [licencia MIT](LICENSE). Puedes usarlos, bifurcarlos, modificarlos y redistribuirlos, incluso comercialmente, sin pedir permiso, conservando los avisos de autoría y licencia.
+
+Las texturas, el preset, ReShade y los elementos gráficos de terceros conservan sus propias condiciones. El mod de origen indica CC BY-NC-ND 4.0; dar crédito no elimina sus restricciones de uso comercial y distribución de modificaciones. Consulta los [avisos de terceros](THIRD_PARTY.md).
+
 ## Créditos
 
 - Texturas y preset: [GameBanana](https://gamebanana.com/mods/download/666038#FileInfo_1712251).
