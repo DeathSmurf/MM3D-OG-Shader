@@ -16,8 +16,11 @@ Descarga el ZIP de la [última versión](https://github.com/DeathSmurf/MM3D-OG-S
 
 - Instalación y retirada de texturas con copias de seguridad.
 - Configuración de ReShade y del preset `LightingTweaks.ini`.
+- Botón para restablecer el `LightingTweaks.ini` original, con copia de seguridad del archivo sustituido.
 - Interfaz en 12 idiomas con la preferencia guardada entre sesiones.
-- Bloqueo de operaciones mientras Project Kafei está abierto, con el selector de idioma disponible.
+- Bloqueo de operaciones solo mientras se ejecuta una ROM; el launcher puede permanecer abierto. Al cerrar la ROM, el instalador se desbloquea automáticamente.
+- Transiciones suaves de desenfoque y opacidad, con el selector de idioma disponible durante el bloqueo.
+- Indicación en el pie: «Probado en Project Kafei v1.2.0».
 
 ## Interfaz
 
@@ -55,7 +58,7 @@ Para incluir las pruebas de instalación y restauración:
 .\test.ps1 -Integration
 ```
 
-Las pruebas de integración requieren Project Kafei cerrado y una instalación en `Documentos\Project Kafei`, con las texturas de Henriko en `user\load\textures\0004000000125500`. Las operaciones se realizan sobre copias temporales. Los informes se guardan en `build\test-results\`.
+Las pruebas de integración requieren la ROM cerrada y una instalación de Project Kafei en `Documentos\Project Kafei`, con las texturas de Henriko en `user\load\textures\0004000000125500`. Comprueban el restablecimiento del preset, la detección del launcher y del juego, las transiciones animadas y la restauración de archivos sobre copias temporales. Los informes se guardan en `build\test-results\`.
 
 ## Bifurcaciones, redistribución y licencia
 

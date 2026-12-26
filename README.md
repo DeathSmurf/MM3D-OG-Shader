@@ -16,8 +16,11 @@ Download the ZIP from the [latest release](https://github.com/DeathSmurf/MM3D-OG
 
 - Texture installation and removal with backups.
 - ReShade and `LightingTweaks.ini` preset configuration.
+- Reset button to restore the original `LightingTweaks.ini`, with a backup of the replaced file.
 - Interface in 12 languages, with your preference saved between sessions.
-- Installation controls locked while Project Kafei is running, with the language selector still available.
+- Installation controls lock only while a ROM is running; the launcher can remain open. Closing the ROM unlocks the installer automatically.
+- Smooth blur and fade transitions, with the language selector still available during the lock.
+- Footer label: “Tested on Project Kafei v1.2.0”.
 
 ## Interface
 
@@ -55,7 +58,7 @@ To include installation and restoration tests:
 .\test.ps1 -Integration
 ```
 
-Integration tests require Project Kafei to be closed and installed in `Documents\Project Kafei`, with Henriko textures in `user\load\textures\0004000000125500`. Operations run on temporary copies. Reports are saved in `build\test-results\`.
+Integration tests require the ROM to be closed and Project Kafei to be installed in `Documents\Project Kafei`, with Henriko textures in `user\load\textures\0004000000125500`. They check preset reset, launcher/game detection, animated transitions, and file restoration using temporary copies. Reports are saved in `build\test-results\`.
 
 ## Forking, redistribution, and license
 

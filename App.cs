@@ -10,11 +10,14 @@ using System.Threading.Tasks;
 using System.Diagnostics;
 using Microsoft.Win32;
 using System.Windows.Media.Imaging;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 
 class App {
  ContextMenu menu;Window w;Engine e;bool busy,locked;
  readonly string languageFile;
- App(string languageFile=null){this.languageFile=languageFile??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MM3D OG-Shader","language.txt");}
+ readonly Func<bool> gameRunning;
+ App(string languageFile=null,Func<bool> gameRunning=null){this.languageFile=languageFile??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MM3D OG-Shader","language.txt");this.gameRunning=gameRunning??GameActivity.IsRunning;}
  void LoadLanguage(){
  t=strings[0];
  try{if(File.Exists(languageFile)){string saved=File.ReadAllText(languageFile).Trim();t=strings.FirstOrDefault(l=>l[0]==saved)??strings[0];}}
@@ -25,19 +28,25 @@ class App {
  catch(IOException ex){Debug.WriteLine(ex);}catch(UnauthorizedAccessException ex){Debug.WriteLine(ex);}}
  readonly DispatcherTimer watch=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(500)};
  bool Blocked(){
- if(locked)return true;
- var list=Process.GetProcessesByName("Project Kafei");
- foreach(var process in list)process.Dispose();
- if(list.Length==0)return false;
- LockScreen();return true;}
+ if(!gameRunning())return false;
+ if(!locked)LockScreen();return true;}
+ void Watch(){if(!Blocked()&&locked)UnlockScreen();}
+ static DoubleAnimation Fade(double from,double to){return new DoubleAnimation(from,to,TimeSpan.FromMilliseconds(380)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseInOut}};}
  void LockScreen(){
- locked=true;timer.Stop();watch.Stop();menu.IsOpen=false;
+ locked=true;timer.Stop();menu.IsOpen=false;
  var body=(FrameworkElement)w.FindName("workspace");
- body.IsEnabled=false;body.Effect=new System.Windows.Media.Effects.BlurEffect{Radius=10,KernelType=System.Windows.Media.Effects.KernelType.Gaussian};
+ var blur=body.Effect as BlurEffect;if(blur==null){blur=new BlurEffect{Radius=0,KernelType=KernelType.Gaussian};body.Effect=blur;}
+ body.IsEnabled=false;blur.BeginAnimation(BlurEffect.RadiusProperty,Fade(blur.Radius,10));
  B("lang").IsEnabled=true;
  L("lockTitle").Text=t[31];L("lockText").Text=t[32];
- ((FrameworkElement)w.FindName("lockScreen")).Visibility=Visibility.Visible;
+ var screen=(FrameworkElement)w.FindName("lockScreen");screen.IsHitTestVisible=true;screen.Visibility=Visibility.Visible;screen.BeginAnimation(UIElement.OpacityProperty,Fade(screen.Opacity,1));
  B("close").Focus();}
+ void UnlockScreen(){
+ locked=false;var body=(FrameworkElement)w.FindName("workspace");body.IsEnabled=true;
+ var blur=body.Effect as BlurEffect;if(blur!=null){var animation=Fade(blur.Radius,0);animation.Completed+=delegate{if(!locked)body.Effect=null;};blur.BeginAnimation(BlurEffect.RadiusProperty,animation);}
+ var screen=(FrameworkElement)w.FindName("lockScreen");screen.IsHitTestVisible=false;
+ var fade=Fade(screen.Opacity,0);fade.Completed+=delegate{if(!locked)screen.Visibility=Visibility.Collapsed;};screen.BeginAnimation(UIElement.OpacityProperty,fade);
+ path.IsEnabled=B("browse").IsEnabled=!busy;if(!busy)Scan();}
  string[][] strings=Engine.Str("languages.txt").Trim().Split('\n').Select(l=>l.Trim().Split('|')).ToArray();
  string[] t;
  TextBlock[] names=new TextBlock[3],states=new TextBlock[3],checks=new TextBlock[3]; Button[] actions=new Button[3];
@@ -65,45 +74,46 @@ class App {
  foreach(var line in strings){var l=line;var item=new MenuItem{Header=line[0],Style=(Style)w.FindResource("LanguageItem")};item.Click+=delegate{SelectLanguage(l);};menu.Items.Add(item);}
  B("lang").Click+=delegate{foreach(MenuItem opt in menu.Items)opt.IsChecked=(string)opt.Header==t[0];menu.PlacementTarget=B("lang");menu.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;menu.IsOpen=true;};
  B("browse").Click+=delegate{var d=new OpenFileDialog{Filter="Project Kafei|Project Kafei.exe"};if(d.ShowDialog(w)==true)path.Text=Path.GetDirectoryName(d.FileName);};
- foreach(string n in new[]{"select","eight","home"}){string v=n;B(v).Click+=delegate{Run(v);};}
+ foreach(string n in new[]{"select","reset","eight","home"}){string v=n;B(v).Click+=delegate{Run(v);};}
  LoadLanguage();path.Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Project Kafei");
  timer.Tick+=delegate{timer.Stop();Scan();};path.TextChanged+=delegate{timer.Stop();Disable();timer.Start();};
  w.Activated+=delegate{if(!busy&&w.IsLoaded&&!timer.IsEnabled)Scan();};
  w.Width=Math.Min(810,SystemParameters.WorkArea.Width);w.Height=Math.Min(606,SystemParameters.WorkArea.Height);
- watch.Tick+=delegate{Blocked();};w.Closed+=delegate{watch.Stop();timer.Stop();};
- if(Blocked()){e=new Engine("");Render();foreach(var c in checks)c.Visibility=Visibility.Hidden;foreach(var a in states)a.Visibility=Visibility.Hidden;L("valid").Visibility=L("presetOk").Visibility=L("dot").Visibility=Visibility.Hidden;}
- else{Scan();watch.Start();}}
- void Disable(){foreach(var b in new[]{actions[0],actions[2],B("eight"),B("home"),B("select")})b.IsEnabled=false;}
+ watch.Tick+=delegate{Watch();};w.Closed+=delegate{watch.Stop();timer.Stop();};
+ if(Blocked()){e=new Engine("");Render();}
+ else Scan();watch.Start();}
+ void Disable(){foreach(var b in new[]{actions[0],actions[2],B("eight"),B("home"),B("select"),B("reset")})b.IsEnabled=false;}
  void Progress(int n){L("percent").Text=n+"%";((Border)w.FindName("fill")).Width=7.62*n;}
  void Status(string s,bool ok){Mark(L("dot"),ok);L("status").Text=s;L("status").ToolTip=s;}
  void Scan(){if(Blocked())return;try{e=new Engine(path.Text);Render();}catch(Exception ex){e=new Engine("");Render();Status(ex.Message,false);}}
  void Render(){
  L("lockTitle").Text=t[31];L("lockText").Text=t[32];
+ B("reset").ToolTip=t[33];System.Windows.Automation.AutomationProperties.SetName(B("reset"),t[33]);L("tested").Text=t[34];
  w.Title=L("title").Text="MM3D "+t[1];L("languageName").Text=t[0];B("browse").Content=t[2];L("settings").Text=t[10];L("presetLabel").Text=t[11];L("keyLabel").Text=t[12];B("select").Content=t[13];
  bool ok=e.valid;Mark(L("valid"),ok);Mark(L("presetOk"),e.selected);var vals=new[]{e.rs,e.hen,e.installed};
  for(int i=0;i<3;i++){names[i].Text=new[]{"ReShade",t[3],t[28]}[i];Mark(checks[i],vals[i]);states[i].Text=i==2&&e.partial?t[21]:t[vals[i]?(i==1?5:4):(i==1?7:6)];if(i!=1){bool remove=i==0?e.rs:e.managed;actions[i].Content=i==2&&e.external?t[26]:i==2?t[remove?30:29]:t[remove?9:8];Accent(actions[i],!remove&&i==2);}}
- actions[0].IsEnabled=ok;actions[2].IsEnabled=ok&&e.id!=null&&!e.external;
+ actions[0].IsEnabled=B("reset").IsEnabled=ok;actions[2].IsEnabled=ok&&e.id!=null&&!e.external;
  B("select").IsEnabled=B("eight").IsEnabled=B("home").IsEnabled=ok&&e.rs;
  Accent(B("eight"),e.key==56);Accent(B("home"),e.key==36);
  L("operation").Text=ok?t[14]:t[17];Progress(ok?100:0);Status(!ok?t[16]:e.id==null?t[23]:t[15],ok&&e.id!=null);}
  async void Run(string mode){
- if(busy||timer.IsEnabled||Blocked())return;busy=true;Disable();path.IsEnabled=B("browse").IsEnabled=B("lang").IsEnabled=false;
+ if(busy||locked||timer.IsEnabled||Blocked())return;busy=true;Disable();path.IsEnabled=B("browse").IsEnabled=B("lang").IsEnabled=false;
  try{
  if(Blocked())return;
  var x=new Engine(path.Text);if(!x.valid||x.rs!=e.rs||x.id!=e.id||x.managed!=e.managed||x.external!=e.external){Scan();return;}
- bool rs=mode=="rs",tex=mode=="tex";var label=rs||tex?(rs?t[x.rs?9:8]:t[x.managed?30:29])+" · "+(rs?"ReShade":t[28]):mode=="select"?"LightingTweaks.ini":"KeyOverlay • "+(mode=="eight"?"8":"Home");
+ bool rs=mode=="rs",tex=mode=="tex",reset=mode=="reset";var label=rs||tex?(rs?t[x.rs?9:8]:t[x.managed?30:29])+" · "+(rs?"ReShade":t[28]):reset?t[33]+" · LightingTweaks.ini":mode=="select"?"LightingTweaks.ini":"KeyOverlay • "+(mode=="eight"?"8":"Home");
  if((rs||tex)&&MessageBox.Show(w,label+"\n"+(rs?t[20]+"\n"+x.exe+"\n"+(x.rs?"":t[27]+"\n"):"")+t[22]+" → "+x.store+"\n\n"+t[25],w.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
  if(Blocked())return;L("operation").Text=label;Status(t[17],true);Progress(0);
  int last=-1;x.progress=(a,b)=>{int v=a*99/b;if(v!=last){last=v;w.Dispatcher.Invoke(()=>Progress(v));}};
  if(rs)L("percent").Text="Vulkan";
- await Task.Run(()=>{if(rs)x.Setup();else if(tex)x.Textures();else x.Set(mode=="select"?0:mode=="eight"?56:36);});
- Scan();bool done=rs?e.rs!=x.rs:tex?x.managed?!e.managed:e.installed:mode=="select"?e.selected:e.key==(mode=="eight"?56:36);Status(done?t[24]:t[21]+" · "+label,done);
+ await Task.Run(()=>{if(rs)x.Setup();else if(tex)x.Textures();else if(reset)x.ResetPreset();else x.Set(mode=="select"?0:mode=="eight"?56:36);});
+ Scan();bool done=rs?e.rs!=x.rs:tex?x.managed?!e.managed:e.installed:reset?File.ReadAllBytes(Path.Combine(x.root,"LightingTweaks.ini")).SequenceEqual(Engine.Bytes("LightingTweaks.ini")):mode=="select"?e.selected:e.key==(mode=="eight"?56:36);Status(done?t[24]:t[21]+" · "+label,done);
  }catch(Exception err){Scan();Status(err.Message,false);MessageBox.Show(w,err.Message,w.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
- finally{busy=false;path.IsEnabled=B("browse").IsEnabled=!locked;B("lang").IsEnabled=true;string msg=L("status").Text;var col=L("dot").Background;string sign=L("dot").Text;Render();L("status").Text=msg;L("dot").Background=col;L("dot").Text=sign;}}
- [STAThread]static void Main(string[] args){try{if(args.Length>0&&args[0]=="--test-resources"){Tests.Resources();return;}if(args.Length>0&&args[0]=="--test-language"){TestLanguage();return;}var app=new App();app.Build();if(args.Length>0&&args[0]=="--test"){app.Test();return;}new Application().Run(app.w);}catch(Exception ex){if(args.Length>0){File.WriteAllText("error.txt",ex.ToString());Environment.ExitCode=1;}else MessageBox.Show(ex.Message);}}
+ finally{busy=false;path.IsEnabled=B("browse").IsEnabled=!locked;B("lang").IsEnabled=true;string msg=L("status").Text;var col=L("dot").Background;string sign=L("dot").Text;Render();if(timer.IsEnabled)Disable();L("status").Text=msg;L("dot").Background=col;L("dot").Text=sign;}}
+ [STAThread]static void Main(string[] args){try{if(args.Length>0&&args[0]=="--test-ui"){TestV11();return;}if(args.Length>0&&args[0]=="--test-resources"){Tests.Resources();return;}if(args.Length>0&&args[0]=="--test-language"){TestLanguage();return;}var app=new App();app.Build();if(args.Length>0&&args[0]=="--test"){app.Test();return;}new Application().Run(app.w);}catch(Exception ex){if(args.Length>0){File.WriteAllText("error.txt",ex.ToString());Environment.ExitCode=1;}else MessageBox.Show(ex.Message);}}
  static void TestLanguage(){
  var folder=Path.Combine(Path.GetTempPath(),"MM3D-language-test-"+Guid.NewGuid().ToString("N"));
- string file=Path.Combine(folder,"settings","language.txt");var app=new App(file);App reopened=null;
+ string file=Path.Combine(folder,"settings","language.txt");var app=new App(file,()=>true);App reopened=null;
  try{
  app.Build();if(app.t!=app.strings[0]||File.Exists(file))throw new Exception("Default language");
  // Also test the transition to a lock while the language selector was disabled by an operation.
@@ -114,7 +124,7 @@ class App {
  item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));app.menu.IsOpen=false;
  if(app.L("languageName").Text!=(string)item.Header||app.L("lockTitle").Text!=app.t[31]||app.L("lockText").Text!=app.t[32])throw new Exception("Locked translation");
  if(!app.locked||((FrameworkElement)app.w.FindName("workspace")).IsEnabled||((FrameworkElement)app.w.FindName("lockScreen")).Visibility!=Visibility.Visible)throw new Exception("Installer lock");
- reopened=new App(file);reopened.Build();
+ reopened=new App(file,()=>true);reopened.Build();
  if(reopened.t[0]!=(string)item.Header)throw new Exception("Language persistence");
  reopened.w.Close();reopened=null;
  }
@@ -125,9 +135,58 @@ class App {
  app.SelectLanguage(app.strings[1]);if(app.L("languageName").Text!=app.strings[1][0])throw new Exception("Unwritable settings");
  File.WriteAllText("language-test.txt","Language selector and lock translations: 12/12 OK\r\nLanguage restored by new instances: 12/12 OK\r\nMissing, invalid, empty and unwritable settings: OK\r\nInstaller remains locked: OK\r\n");
  }finally{if(reopened!=null)reopened.w.Close();if(app.w!=null)app.w.Close();if(Directory.Exists(folder))Directory.Delete(folder,true);}}
+ static void Pump(int milliseconds){
+ var frame=new DispatcherFrame();var delay=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(milliseconds)};
+ delay.Tick+=delegate{delay.Stop();frame.Continue=false;};delay.Start();Dispatcher.PushFrame(frame);}
+ static void PumpUntil(Func<bool> ready){for(int i=0;i<120&&!ready();i++)Pump(25);}
+ static void Capture(Visual visual,string file){
+ var image=new RenderTargetBitmap(810,606,96,96,PixelFormats.Pbgra32);image.Render(visual);
+ var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(image));using(var stream=File.Create(file))encoder.Save(stream);}
+ static void TestV11(){
+ var previousContext=System.Threading.SynchronizationContext.Current;System.Threading.SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+ var folder=Path.Combine(Path.GetTempPath(),"MM3D-v11-test-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(folder);
+ bool running=false;var app=new App(Path.Combine(folder,"settings","language.txt"),()=>running);Window native=null;App startup=null;
+ try{
+ int pid=Process.GetCurrentProcess().Id;
+ native=new Window{Title="Project Kafei · Launcher",Width=200,Height=100,WindowStartupLocation=WindowStartupLocation.Manual,Left=-10000,Top=-10000,ShowInTaskbar=false,ShowActivated=false};
+ native.Show();native.UpdateLayout();
+ if(GameActivity.ForProcesses(pid)||GameActivity.IsGameTitle("Project Kafei v1.2.0 Launcher"))throw new Exception("Launcher must remain allowed");
+ native.Title="Project Kafei";if(!GameActivity.ForProcesses(pid))throw new Exception("Running game window");
+ native.WindowState=WindowState.Minimized;if(!GameActivity.ForProcesses(pid))throw new Exception("Minimized game window");
+ native.Hide();if(GameActivity.ForProcesses(pid))throw new Exception("Hidden inactive game window");native.Close();native=null;
+ app.Build();app.w.WindowStartupLocation=WindowStartupLocation.Manual;app.w.Left=-10000;app.w.Top=-10000;app.w.Show();app.w.UpdateLayout();
+ foreach(var language in app.strings){
+ if(language.Length!=35)throw new Exception("Translation fields: "+language[0]);app.t=language;app.Render();
+ if((string)app.B("reset").ToolTip!=language[33]||app.L("tested").Text!=language[34]||!app.L("tested").Text.Contains("v1.2.0"))throw new Exception("New translations: "+language[0]);}
+ app.t=app.strings[1];app.Render();
+ string game=Path.Combine(folder,"game");Directory.CreateDirectory(game);
+ File.Copy(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Project Kafei","Project Kafei.exe"),Path.Combine(game,"Project Kafei.exe"));
+ app.path.Text=game;Pump(500);
+ if(!app.B("reset").IsEnabled||app.locked)throw new Exception("Reset availability without ReShade");
+ string preset=Path.Combine(game,"LightingTweaks.ini");byte[] custom=System.Text.Encoding.UTF8.GetBytes("damaged custom preset");File.WriteAllBytes(preset,custom);
+ app.B("reset").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));for(int i=0;i<200&&app.busy;i++)Pump(25);
+ if(app.busy||!File.ReadAllBytes(preset).SequenceEqual(Engine.Bytes("LightingTweaks.ini")))throw new Exception("Reset button did not replace damaged preset");
+ string backup=Directory.GetFiles(Path.Combine(game,".MM3D-backups"),"0.bak",SearchOption.AllDirectories).Single();
+ if(!File.ReadAllBytes(backup).SequenceEqual(custom)||File.Exists(Path.Combine(game,"ReShade.ini")))throw new Exception("Reset backup or unrelated configuration");
+ File.Delete(preset);app.B("reset").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));for(int i=0;i<200&&app.busy;i++)Pump(25);
+ if(app.busy||!File.ReadAllBytes(preset).SequenceEqual(Engine.Bytes("LightingTweaks.ini")))throw new Exception("Reset button did not recreate missing preset");
+ app.path.Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Project Kafei");Pump(500);app.w.UpdateLayout();Capture(app.w,"v1.1-preview.png");
+ running=true;app.Watch();var body=(FrameworkElement)app.w.FindName("workspace");var blur=body.Effect as BlurEffect;var screen=(FrameworkElement)app.w.FindName("lockScreen");
+ if(!app.locked||body.IsEnabled||blur==null||!blur.HasAnimatedProperties||!app.B("lang").IsEnabled)throw new Exception("ROM lock transition");
+ Pump(160);if(blur.Radius<=0||blur.Radius>=10||screen.Opacity<=0||screen.Opacity>=1)throw new Exception("Lock must animate gradually");
+ PumpUntil(()=>blur.Radius>=9.9&&screen.Opacity>=0.99);if(blur.Radius<9.9||screen.Opacity<0.99)throw new Exception("Completed lock animation: "+blur.Radius+" / "+screen.Opacity);Capture(app.w,"v1.1-blocked.png");
+ running=false;app.Watch();PumpUntil(()=>body.Effect==null&&screen.Visibility==Visibility.Collapsed);
+ if(app.locked||!body.IsEnabled||body.Effect!=null||screen.Visibility!=Visibility.Collapsed)throw new Exception("Return to launcher must unlock");
+ running=true;app.Watch();Pump(120);running=false;app.Watch();Pump(100);running=true;app.Watch();PumpUntil(()=>((BlurEffect)body.Effect).Radius>=9.9&&screen.Opacity>=0.99);
+ if(!app.locked||((BlurEffect)body.Effect).Radius<9.9||screen.Opacity<0.99)throw new Exception("Interrupted lock transition");
+ running=false;app.Watch();PumpUntil(()=>body.Effect==null&&screen.Visibility==Visibility.Collapsed);
+ startup=new App(Path.Combine(folder,"startup","language.txt"),()=>true);startup.Build();
+ if(!startup.locked||!startup.B("lang").IsEnabled)throw new Exception("ROM running before installer startup");
+ File.WriteAllText("ui-test.txt","Launcher, game, minimized and hidden window detection: OK\r\nReset button replaces damaged and missing presets, preserving backup: OK\r\nReset tooltip and compatibility footer: 12/12 languages OK\r\nGradual blur and overlay, unlock and interrupted transitions: OK\r\nStartup ROM lock and language selector: OK\r\n");
+ }finally{if(startup!=null&&startup.w!=null)startup.w.Close();if(native!=null)native.Close();if(app.w!=null)app.w.Close();if(Directory.Exists(folder))Directory.Delete(folder,true);System.Threading.SynchronizationContext.SetSynchronizationContext(previousContext);}}
  void Test(){
  var r=new System.Text.StringBuilder();r.AppendLine("real "+e.valid+" "+e.id+" "+e.rs+" "+e.hen+" "+e.selected+" "+e.key);
- foreach(var l in strings){if(l.Length!=33)throw new Exception(l[0]);t=l;Render();if(actions[2].Content.ToString()!=l[e.external?26:e.managed?30:29]||names[2].Text!=l[28])throw new Exception(l[0]);}
+ foreach(var l in strings){if(l.Length!=35)throw new Exception(l[0]);t=l;Render();if(actions[2].Content.ToString()!=l[e.external?26:e.managed?30:29]||names[2].Text!=l[28])throw new Exception(l[0]);}
  t=strings[0];Render();w.Show();w.UpdateLayout();var bmp=new RenderTargetBitmap(810,606,96,96,PixelFormats.Pbgra32);bmp.Render(w);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bmp));using(var fs=File.Create("preview.png"))encoder.Save(fs);
  B("lang").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));menu.UpdateLayout();
  var pic=new RenderTargetBitmap(180,410,96,96,PixelFormats.Pbgra32);pic.Render(menu);var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(pic));using(var fs=File.Create("menu.png"))png.Save(fs);menu.IsOpen=false;w.Hide();

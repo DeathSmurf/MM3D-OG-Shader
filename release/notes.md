@@ -1,11 +1,11 @@
 ## Español
 
-Primera versión pública de MM3D OG-Shader para Project Kafei.
+MM3D OG-Shader v1.1 para Project Kafei.
 
-- Instalación y restauración de las texturas de sombras.
-- ReShade 6.9.1 Addon y preset LightingTweaks.ini.
-- Interfaz en 12 idiomas con preferencia guardada.
-- Selector de idioma disponible durante el bloqueo por Project Kafei.
+- Botón junto al campo del preset para restablecer el LightingTweaks.ini original y guardar una copia del archivo sustituido.
+- El launcher puede permanecer abierto. Las operaciones se bloquean solo mientras se ejecuta la ROM y se habilitan automáticamente al cerrarla.
+- Transiciones suaves de desenfoque y opacidad al entrar y salir del bloqueo.
+- Indicación traducida en el pie: «Probado en Project Kafei v1.2.0».
 
 Descarga el ZIP, extrae su contenido y consulta Leeme-Readme.txt.
 
@@ -13,12 +13,12 @@ El código original está bajo MIT: puedes modificarlo y redistribuirlo sin pedi
 
 ## English
 
-First public release of MM3D OG-Shader for Project Kafei.
+MM3D OG-Shader v1.1 for Project Kafei.
 
-- Shadow texture installation and restoration.
-- ReShade 6.9.1 Addon and the LightingTweaks.ini preset.
-- Interface in 12 languages with a saved language preference.
-- Language selector available while the installer is locked because Project Kafei is running.
+- Reset button beside the preset field restores the original LightingTweaks.ini and backs up the replaced file.
+- The launcher can stay open. Installation controls lock only while a ROM is running and unlock automatically when it closes.
+- Smooth blur and fade transitions when entering or leaving the lock screen.
+- Localized footer label: “Tested on Project Kafei v1.2.0”.
 
 Download the ZIP, extract its contents, and follow the English instructions in Leeme-Readme.txt.
 

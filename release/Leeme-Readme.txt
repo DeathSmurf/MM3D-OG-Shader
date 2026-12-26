@@ -1,30 +1,33 @@
-MM3D OG-Shader | Project Kafei | Windows x64
+MM3D OG-Shader v1.1 | Project Kafei | Windows x64
 Mod de restauración de sombras para The Legend of Zelda: Majora's Mask 3D.
 Texturas y preset: Soska Koyama. Herramienta: deathsmurf.
 ReShade 6.9.1 Addon incluido.
 
 ESPAÑOL
-1. Inicia Project Kafei una vez y ciérralo.
+1. Inicia Project Kafei una vez y cierra la ROM. Puedes dejar el launcher abierto.
 2. Abre el ejecutable de MM3D OG-Shader. Pulsa Examinar y elige Project Kafei.exe.
 3. Pulsa Colocar para instalar las texturas. Quitar restaura los archivos sustituidos.
 4. Si necesitas ReShade, pulsa Instalar y elige Vulkan, SweetFX, qUINT y prod80.
 5. Pulsa Seleccionar junto a LightingTweaks.ini. Elige 8 o Home para abrir ReShade en el juego.
+6. Para reconstruir el preset original, pulsa el botón ↻ a la izquierda del campo LightingTweaks.ini (Restablecer).
 Conserva la carpeta .MM3D-backups para restaurar los archivos.
 
 ENGLISH
-1. Run Project Kafei once, then close it.
+1. Run Project Kafei once, then close the ROM. The launcher can stay open.
 2. Open the MM3D OG-Shader executable. Click Browse and select Project Kafei.exe.
 3. Click Apply to install the textures. Remove restores replaced files.
 4. If you need ReShade, click Install and choose Vulkan, SweetFX, qUINT and prod80.
 5. Click Select for LightingTweaks.ini. Choose 8 or Home to open ReShade in-game.
+6. To restore the original preset, click ↻ to the left of the LightingTweaks.ini field (Reset).
 Keep the .MM3D-backups folder to restore files.
 
 PORTUGUÊS
-1. Abra o Project Kafei uma vez e feche-o.
+1. Abra o Project Kafei uma vez e feche a ROM. O launcher pode ficar aberto.
 2. Abra o executável MM3D OG-Shader. Clique em Procurar e selecione Project Kafei.exe.
 3. Clique em Aplicar para instalar as texturas. Remover restaura os arquivos substituídos.
 4. Se precisar do ReShade, clique em Instalar e escolha Vulkan, SweetFX, qUINT e prod80.
 5. Clique em Selecionar ao lado de LightingTweaks.ini. Escolha 8 ou Home para abrir o ReShade no jogo.
+6. Para restaurar o preset original, clique em ↻ à esquerda do campo LightingTweaks.ini (Redefinir).
 Guarde a pasta .MM3D-backups para restaurar os arquivos.
 
 Fontes / Sources:

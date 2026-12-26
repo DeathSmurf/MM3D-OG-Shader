@@ -12,6 +12,7 @@ $cases = @(
     @{ Argument = '--test-language'; Report = 'language-test.txt' }
 )
 if ($Integration) {
+    $cases += @{ Argument = '--test-ui'; Report = 'ui-test.txt' }
     $cases += @{ Argument = '--test'; Report = 'test.txt' }
 }
 foreach ($case in $cases) {

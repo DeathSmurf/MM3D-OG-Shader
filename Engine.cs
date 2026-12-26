@@ -70,7 +70,7 @@ class Engine {
  try{File.WriteAllBytes(temp,bytes);if(File.Exists(p))File.Replace(temp,p,null);else File.Move(temp,p);}finally{if(File.Exists(temp))File.Delete(temp);}}
  public void Check(){
  if(!valid)throw new IOException("Project Kafei.exe");
- if(Process.GetProcessesByName("Project Kafei").Length>0)throw new IOException("Project Kafei.exe");
+ if(GameActivity.IsRunning())throw new IOException("Project Kafei.exe");
  Guard(store);}
  public void Apply(string name,Dictionary<string,byte[]> changes){
  Check();string j=J(name);Guard(j);if(Directory.Exists(j))throw new IOException(j);
@@ -115,6 +115,8 @@ class Engine {
  var cfg=P.Combine(dir,"pack.json");if(!File.Exists(cfg))map[cfg]=Encoding.UTF8.GetBytes("{\"author\":\"Soska Koyama\",\"version\":\"1.0\",\"description\":\"Brightness Tweaks\",\"options\":{\"skip_mipmap\":true,\"flip_png_files\":true,\"use_new_hash\":true}}");
  if(Get(qt,"Utility","custom_textures")!="true")map[qt]=Edit(qt,"Utility",new Dictionary<string,string>{{@"custom_textures\default","false"},{"custom_textures","true"}});
  Apply(job,map);}
+ public void ResetPreset(){
+ Check();Apply("preset-reset-"+DateTime.UtcNow.Ticks,new Dictionary<string,byte[]>{{P.Combine(root,"LightingTweaks.ini"),Bytes("LightingTweaks.ini")}});}
  public void Set(int code){
  Check();var changes=new Dictionary<string,byte[]>();string p=P.Combine(root,"LightingTweaks.ini");
  if(code==0){if(!File.Exists(p))changes[p]=Bytes("LightingTweaks.ini");else if(!Read(p).Contains("Techniques="))throw new IOException(p);}
