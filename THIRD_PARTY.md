@@ -1,5 +1,7 @@
 # Componentes de terceros
 
+**Español** | [English](THIRD_PARTY.en.md)
+
 Los recursos incluidos en `data.zip` proceden del material utilizado por la aplicación original.
 
 | Componente | Autoría | Fuente |

@@ -4,6 +4,8 @@
 
 # MM3D OG-Shader
 
+**Español** | [English](README.en.md)
+
 Herramienta que facilita la instalación del mod de restauración de sombras para **The Legend of Zelda: Majora's Mask 3D**, diseñada especialmente para **Project Kafei**. Reúne la instalación de texturas y la configuración de ReShade en una misma interfaz.
 
 ## Descargar
