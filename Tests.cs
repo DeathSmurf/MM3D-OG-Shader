@@ -3,6 +3,23 @@ using System.IO;
 using System.Linq;
 using System.Text;
 class Tests{
+ public static void Resources(){
+ var folder=Path.Combine(Path.GetTempPath(),"MM3D-resource-test-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(folder);
+ try{
+ byte[] installer=Engine.Bytes(Engine.ReShadeSetup);
+ if(Engine.Hash(installer)!="BBC176D567B1C4F68B91F1362FB24F3F607104A494F431D99427C2D819551F5A")throw new Exception("ReShade installer integrity");
+ if(Engine.data.Entries.Count(x=>x.Name.StartsWith("ReShade_Setup_"))!=1||Engine.files.Length!=710)throw new Exception("Resource bundle");
+ string setup=Path.Combine(folder,Engine.ReShadeSetup);File.WriteAllBytes(setup,installer);
+ if(System.Diagnostics.FileVersionInfo.GetVersionInfo(setup).ProductVersion!="6.9.1")throw new Exception("ReShade version");
+ string target=Path.Combine(folder,"Project Kafei.exe"),applications=Path.Combine(folder,"ReShadeApps.ini"),config=Path.Combine(folder,"ReShade.ini");
+ if(Engine.ReShadeEnabled(target,applications,5)||Engine.ReShadeEnabled(target,applications,6))throw new Exception("Absent ReShade configuration");
+ File.WriteAllText(applications,target+"=1");
+ if(!Engine.ReShadeEnabled(target,applications,5)||Engine.ReShadeEnabled(target,applications,6))throw new Exception("Legacy ReShade registration");
+ File.WriteAllText(config,"[INPUT]\r\nKeyOverlay=36,0,0,0\r\n");File.Delete(applications);
+ if(!Engine.ReShadeEnabled(target,applications,6)||Engine.ReShadeEnabled(target,applications,5))throw new Exception("Modern ReShade registration");
+ File.Delete(config);if(Engine.ReShadeEnabled(target,applications,6))throw new Exception("Removed ReShade configuration");
+ File.WriteAllText("resource-test.txt","ReShade 6.9.1 Addon version and SHA256: OK\r\nResource bundle (710 textures, one installer): OK\r\nLegacy and modern Vulkan configuration detection: OK\r\n");
+ }finally{Directory.Delete(folder,true);}}
  public static void Run(StringBuilder report){
  var game=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Project Kafei");
  var test=Path.Combine(Path.GetTempPath(),"MM3D-test-"+Guid.NewGuid().ToString("N").Substring(0,12));Directory.CreateDirectory(test);

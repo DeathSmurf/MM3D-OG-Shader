@@ -100,7 +100,7 @@ class App {
  Scan();bool done=rs?e.rs!=x.rs:tex?x.managed?!e.managed:e.installed:mode=="select"?e.selected:e.key==(mode=="eight"?56:36);Status(done?t[24]:t[21]+" · "+label,done);
  }catch(Exception err){Scan();Status(err.Message,false);MessageBox.Show(w,err.Message,w.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
  finally{busy=false;path.IsEnabled=B("browse").IsEnabled=!locked;B("lang").IsEnabled=true;string msg=L("status").Text;var col=L("dot").Background;string sign=L("dot").Text;Render();L("status").Text=msg;L("dot").Background=col;L("dot").Text=sign;}}
- [STAThread]static void Main(string[] args){try{if(args.Length>0&&args[0]=="--test-language"){TestLanguage();return;}var app=new App();app.Build();if(args.Length>0&&args[0]=="--test"){app.Test();return;}new Application().Run(app.w);}catch(Exception ex){if(args.Length>0){File.WriteAllText("error.txt",ex.ToString());Environment.ExitCode=1;}else MessageBox.Show(ex.Message);}}
+ [STAThread]static void Main(string[] args){try{if(args.Length>0&&args[0]=="--test-resources"){Tests.Resources();return;}if(args.Length>0&&args[0]=="--test-language"){TestLanguage();return;}var app=new App();app.Build();if(args.Length>0&&args[0]=="--test"){app.Test();return;}new Application().Run(app.w);}catch(Exception ex){if(args.Length>0){File.WriteAllText("error.txt",ex.ToString());Environment.ExitCode=1;}else MessageBox.Show(ex.Message);}}
  static void TestLanguage(){
  var folder=Path.Combine(Path.GetTempPath(),"MM3D-language-test-"+Guid.NewGuid().ToString("N"));
  string file=Path.Combine(folder,"settings","language.txt");var app=new App(file);App reopened=null;

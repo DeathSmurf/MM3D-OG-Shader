@@ -7,7 +7,10 @@ Set-StrictMode -Version Latest
 $executable = Join-Path $PSScriptRoot 'dist\MM3D OG-Shader.exe'
 $resultsDirectory = Join-Path $PSScriptRoot 'build\test-results'
 [void](New-Item -ItemType Directory -Path $resultsDirectory -Force)
-$cases = @(@{ Argument = '--test-language'; Report = 'language-test.txt' })
+$cases = @(
+    @{ Argument = '--test-resources'; Report = 'resource-test.txt' },
+    @{ Argument = '--test-language'; Report = 'language-test.txt' }
+)
 if ($Integration) {
     $cases += @{ Argument = '--test'; Report = 'test.txt' }
 }

@@ -2,6 +2,10 @@
 
 Herramienta que facilita la instalación del mod de restauración de sombras para **The Legend of Zelda: Majora's Mask 3D**, diseñada especialmente para **Project Kafei**.
 
+## Descargar
+
+Descarga el ZIP de la [última versión](https://github.com/DeathSmurf/MM3D-OG-Shader/releases/latest), extrae su contenido y sigue `Leeme-Readme.txt`.
+
 ## Funciones
 
 - Instalación y retirada de texturas con copias de seguridad.
@@ -11,7 +15,7 @@ Herramienta que facilita la instalación del mod de restauración de sombras par
 
 ## Requisitos
 
-Windows de 64 bits, .NET Framework 4.x con WPF y PowerShell 5.1 o posterior. Para utilizar la herramienta se requiere una instalación de Project Kafei y el juego, que no están incluidos.
+Windows de 64 bits y .NET Framework 4.8 con WPF. La compilación requiere PowerShell 5.1 o posterior. Para utilizar la herramienta se requiere una instalación de Project Kafei y el juego, que no están incluidos.
 
 ## Compilar
 
@@ -22,6 +26,8 @@ Desde PowerShell, en la carpeta del repositorio:
 ```
 
 El ejecutable se genera en `dist\MM3D OG-Shader.exe`, con los recursos integrados. La compilación utiliza `data.zip` e incorpora las versiones actuales de `window.xaml` y `languages.txt`.
+
+Para generar el ZIP de distribución: `.\package.ps1`.
 
 ## Pruebas
 
@@ -40,6 +46,6 @@ Las pruebas de integración requieren Project Kafei cerrado y una instalación e
 ## Créditos
 
 - Texturas y preset: [GameBanana](https://gamebanana.com/mods/download/666038#FileInfo_1712251).
-- ReShade: [versiones en Fileion](https://reshade.fileion.com/versions).
+- ReShade 6.9.1 Addon: [sitio oficial](https://reshade.me/) · [versiones en Fileion](https://reshade.fileion.com/versions).
 
 La autoría de los componentes originales se conserva. Véase [THIRD_PARTY.md](THIRD_PARTY.md).

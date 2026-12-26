@@ -11,6 +11,7 @@ using Microsoft.Win32;
 using P=System.IO.Path;
 
 class Engine {
+ public const string ReShadeSetup="ReShade_Setup_6.9.1_Addon.exe";
  public static ZipArchive data=new ZipArchive(typeof(Engine).Assembly.GetManifestResourceStream("data"));
  public static byte[] Bytes(string key){using(var s=data.GetEntry(key).Open())using(var b=new MemoryStream()){s.CopyTo(b);return b.ToArray();}}
  public static string Str(string key){return Encoding.UTF8.GetString(Bytes(key)).TrimStart('\uFEFF');}
@@ -51,10 +52,14 @@ class Engine {
  partial=(managed||external)&&!installed;}
  var pd=P.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),"ReShade");
  var layer=P.Combine(pd,"ReShade64.json");
- rs=File.Exists(layer)&&File.Exists(P.Combine(pd,"ReShade64.dll"))&&new[]{Registry.LocalMachine,Registry.CurrentUser}.Any(k=>{using(var v=k.OpenSubKey(@"SOFTWARE\Khronos\Vulkan\ImplicitLayers"))return v!=null&&Convert.ToString(v.GetValue(layer))=="0";})&&Regex.Split(Read(P.Combine(pd,"ReShadeApps.ini")),@"[=,\r\n;]").Any(x=>Same(x.Trim(),exe));
+ string module=P.Combine(pd,"ReShade64.dll");
+ rs=File.Exists(layer)&&File.Exists(module)&&new[]{Registry.LocalMachine,Registry.CurrentUser}.Any(k=>{using(var v=k.OpenSubKey(@"SOFTWARE\Khronos\Vulkan\ImplicitLayers"))return v!=null&&Convert.ToString(v.GetValue(layer))=="0";})&&ReShadeEnabled(exe,P.Combine(pd,"ReShadeApps.ini"),FileVersionInfo.GetVersionInfo(module).FileMajorPart);
  selected=rs&&ini.All(f=>{string p=Get(f,"GENERAL","PresetPath");if(p.Length==0)return false;p=P.GetFullPath(P.Combine(root,p));return File.Exists(p)&&P.GetFileName(p).Equals("LightingTweaks.ini",StringComparison.OrdinalIgnoreCase)&&Read(p).Contains("Techniques=");})&&Same(P.Combine(root,Get(ini[0],"GENERAL","PresetPath")),P.Combine(root,Get(ini[1],"GENERAL","PresetPath")));
  foreach(int n in new[]{36,56})if(ini.All(f=>Get(f,"INPUT","KeyOverlay")==n+",0,0,0"))key=n;
  }
+ public static bool ReShadeEnabled(string exe,string applications,int major){
+ // ReShade 6 enables Vulkan per application through its local configuration file.
+ return major>=6?File.Exists(P.Combine(P.GetDirectoryName(exe),"ReShade.ini")):Regex.Split(Read(applications),@"[=,\r\n;]").Any(x=>Same(x.Trim(),exe));}
  static bool Same(string a,string b){try{return a.Length>0&&String.Equals(P.GetFullPath(a),P.GetFullPath(b),StringComparison.OrdinalIgnoreCase);}catch{return false;}}
  public string J(string name){return P.Combine(store,name);}
  void Guard(string f){var p=P.GetFullPath(f);if(!p.StartsWith(root.TrimEnd('\\')+"\\",StringComparison.OrdinalIgnoreCase))throw new IOException(p);
@@ -119,6 +124,6 @@ class Engine {
  public void Setup(){
  Check();string b=J("ReShade-"+DateTime.UtcNow.Ticks);Guard(b);Directory.CreateDirectory(b);
  foreach(var f in Directory.GetFiles(root,"*.ini").Concat(Directory.Exists(P.Combine(root,"reshade-shaders"))?Directory.GetFiles(P.Combine(root,"reshade-shaders"),"*",SearchOption.AllDirectories):new string[0])){Guard(f);var t=P.Combine(b,f.Substring(root.Length+1));Directory.CreateDirectory(P.GetDirectoryName(t));File.Copy(f,t);}
- var tmp=P.Combine(P.GetTempPath(),"MM3D-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(tmp);string app=P.Combine(tmp,"ReShade_Setup_5.9.2_Addon.exe");
+ var tmp=P.Combine(P.GetTempPath(),"MM3D-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(tmp);string app=P.Combine(tmp,ReShadeSetup);
  try{File.WriteAllBytes(app,Bytes(P.GetFileName(app)));using(var proc=Process.Start(new ProcessStartInfo(app,"\""+exe+"\" --api vulkan"){UseShellExecute=true,WorkingDirectory=tmp})){proc.WaitForExit();}}finally{try{File.Delete(app);Directory.Delete(tmp);}catch{}}}
 }
