@@ -1,4 +1,4 @@
-MM3D OG-Shader v2.0 | Project Kafei | Windows x64
+MM3D OG-Shader v2.1 | Project Kafei | Windows x64
 Mod de restauración de sombras para The Legend of Zelda: Majora's Mask 3D.
 Texturas y preset: Soska Koyama. Herramienta: deathsmurf.
 ReShade 6.9.1 Addon incluido.

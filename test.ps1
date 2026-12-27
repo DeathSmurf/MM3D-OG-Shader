@@ -1,4 +1,4 @@
-param([switch]$Integration)
+﻿param([switch]$Integration, [switch]$Memory)
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -8,10 +8,16 @@ $executable = Join-Path $PSScriptRoot 'dist\MM3D OG-Shader.exe'
 $resultsDirectory = Join-Path $PSScriptRoot 'build\test-results'
 [void](New-Item -ItemType Directory -Path $resultsDirectory -Force)
 $cases = @(
+    @{ Argument = '--test-editing'; Report = 'editing-test.txt' },
+    @{ Argument = '--test-configuration'; Report = 'configuration-test.txt' },
     @{ Argument = '--test-resources'; Report = 'resource-test.txt' },
     @{ Argument = '--test-language'; Report = 'language-test.txt' },
     @{ Argument = '--test-theme'; Report = 'theme-test.txt' }
 )
+if ($Memory) {
+    $cases += @{ Argument = '--test-large-editing'; Report = 'large-editing-test.txt' }
+    $cases += @{ Argument = '--test-memory'; Report = 'memory-test.csv' }
+}
 if ($Integration) {
     $cases += @{ Argument = '--test-ui'; Report = 'ui-test.txt' }
     $cases += @{ Argument = '--test'; Report = 'test.txt' }

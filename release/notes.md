@@ -1,27 +1,23 @@
-## English
+MM3D OG-Shader v2.1 for Project Kafei.
 
-MM3D OG-Shader v2.0 for Project Kafei.
+## Improvements
 
-- Borderless icons for Henriko's Patreon and texture-pack website: white in the dark theme and dark in the light theme.
-- A smooth amber highlight and subtle circular glow on hover or keyboard focus.
-- Windows light/dark theme detection, with live updates until a theme is selected manually.
-- The header initially shows a moon in dark mode and a sun in light mode. Each hover alternates the symbol with an upward reel animation and vertical motion trails. The chosen icon remains after the pointer leaves, without changing the theme.
-- Click the sun/moon button to switch themes with a smooth color transition. It remains borderless, without a hover background or press effect.
-- A light palette with the same amber accent; menus, tooltips and the ROM lock follow the selected theme.
+- Greatly reduced memory use when reading large Qt configuration files, including enormous UI-state lines.
+- INI editing, backups and restoration now use bounded buffers and temporary files instead of loading entire configurations into RAM. Unrelated bytes and user settings are preserved.
+- Theme brushes are reused and completed color animations are released, preserving the existing design and smooth transitions.
+- Texture installation streams resources and existing-file checksums use streams.
+- Failed transactions roll back committed changes where safe; concurrent user edits and corrupted backups are checked before restoration.
 
-Download the ZIP, extract its contents, and follow Leeme-Readme.txt.
-Original code is MIT-licensed. Third-party resources retain their own licenses and credits.
+## Validation
 
-## Español
+- Local UI measurements: about 89–93 MiB of working set, compared with roughly 1 GiB in the v2.0 baseline on the same installation.
+- Editing and restoring a synthetic 512 MiB INI: 1.29 MiB increase in sampled private memory and 6.77 MiB peak sampled managed memory in the engine-only test, without opening the UI.
+- Passed regression tests for 220 theme switches, 12 languages, installation and restoration of 710 textures, large configurations, partial failures and preservation of user changes.
 
-MM3D OG-Shader v2.0 para Project Kafei.
+These are local measurements; memory use varies by system and workload.
 
-- Iconos sin marcos para el Patreon y la web de texturas de Henriko: blancos en el tema oscuro y oscuros en el tema claro.
-- Iluminación anaranjada suave y halo circular discreto al pasar el mouse o enfocar con el teclado.
-- Detección del tema claro u oscuro de Windows y actualización automática hasta elegir un tema manualmente.
-- La cabecera empieza con luna en oscuro y sol en claro. Cada entrada del mouse alterna el símbolo con un carrete ascendente y estela vertical. El icono elegido se conserva al retirar el puntero, sin cambiar el tema.
-- El botón de sol/luna alterna el tema con una transición suave de colores. Sigue sin marcos, fondo de hover ni efecto de pulsación.
-- Paleta clara con el mismo acento anaranjado; los menús, textos emergentes y el bloqueo de la ROM siguen el tema seleccionado.
+## Download
 
-Descarga el ZIP, extrae su contenido y consulta Leeme-Readme.txt.
-El código original está bajo MIT. Los recursos de terceros conservan sus licencias y créditos.
+Download **MM3D.OG-Shader.v2.1.zip**, extract it, and follow **Leeme-Readme.txt**. Windows x64 and .NET Framework 4.8 are required. SHA-256 checksums are included with the release assets.
+
+Original project code is MIT-licensed. Third-party resources retain their own licenses and credits.

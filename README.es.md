@@ -51,6 +51,12 @@ El indicador de `LightingTweaks.ini` refleja el archivo, independientemente de s
 
 Windows de 64 bits y .NET Framework 4.8 con WPF. La compilación requiere PowerShell 5.1 o posterior. Para utilizar la herramienta se requiere una instalación de Project Kafei y el juego, que no están incluidos.
 
+## Versión 2.1: memoria
+
+Las consultas INI leen bloques de 8 KiB y descartan líneas ajenas demasiado grandes. Los pinceles del tema se reutilizan y sus animaciones se retiran al terminar. Las texturas se cargan individualmente durante la instalación y las comprobaciones de archivos calculan sus hashes por streaming. La edición, las copias de seguridad y la restauración de INI grandes también trabajan por bloques y preservan los ajustes ajenos.
+
+Mediciones y límites: [informe de rendimiento](docs/performance.md). Para ejecutar también las pruebas de memoria: `./test.ps1 -Integration -Memory`.
+
 ## Compilar
 
 Desde PowerShell, en la carpeta del repositorio:

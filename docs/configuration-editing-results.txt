@@ -1,0 +1,7 @@
+Empty/missing INI, BOM, Unicode, mixed line endings, duplicate keys and byte-exact undo: OK
+Staging failure and partial commit rollback: OK
+No-op, concurrent modification, manual key preservation and corrupt-backup protection: OK
+INI size: 512.00 MiB
+Peak private memory sampled: 33.73 MiB (growth 1.29 MiB)
+Peak managed memory sampled: 6.77 MiB
+Large edit, staged snapshots, direct undo and merge preserving unrelated bytes: OK

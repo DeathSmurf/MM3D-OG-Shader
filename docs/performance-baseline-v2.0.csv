@@ -1,0 +1,7 @@
+Stage,WorkingSetMiB,PrivateMiB,ManagedMiB
+startup,1017.92,995.64,833.21
+switches-20,1031.01,1002.98,836.42
+switches-70,968.57,940.64,835.49
+switches-120,968.84,940.73,838.12
+rapid-100,969.00,942.90,834.78
+retained-after-GC,968.38,942.29,832.52

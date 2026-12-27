@@ -14,7 +14,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Data;
 
-class App {
+partial class App {
  ContextMenu menu;Window w;Engine e;bool busy,locked,languageChanging;int languageRevision;
  public const string HenrikoPatreonUrl="https://www.patreon.com/cw/henrikomagnifico";
  public const string HenrikoWebsiteUrl="https://www.henrikomagnifico.com/texture-packs";
@@ -24,15 +24,18 @@ class App {
  readonly Action<string> openLink;
  readonly Func<bool> windowsDark;
  ThemePalette palette;ThemeIcon themeIcon;bool manualTheme;
+ readonly System.Collections.Generic.Dictionary<Button,SolidColorBrush> linkBrushes=new System.Collections.Generic.Dictionary<Button,SolidColorBrush>();
  App(string languageFile=null,Func<bool> gameRunning=null,Action<string> openLink=null,Func<bool> windowsDark=null){this.languageFile=languageFile??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MM3D OG-Shader","language.txt");this.gameRunning=gameRunning??GameActivity.IsRunning;this.openLink=openLink??OpenExternalLink;this.windowsDark=windowsDark??ThemePalette.WindowsDark;}
  void ApplyTheme(bool dark){
  palette.Set(dark,true);themeIcon.SetTheme(dark);foreach(var button in new[]{henrikoPatreon,henrikoWebsite})if(button!=null)LinkColor(button,true,280);UpdateThemeName();}
  void UpdateThemeName(){if(t!=null)System.Windows.Automation.AutomationProperties.SetName(B("theme"),t[palette.Dark?42:43]);}
  void LinkColor(Button button,bool animate,int duration=180){
  Color target=palette.Target(button.IsMouseOver||button.IsKeyboardFocused?"AccentIcon":"PrimaryText");
- var current=button.Foreground as SolidColorBrush;var brush=new SolidColorBrush(current==null?target:current.Color);button.Foreground=brush;
- if(animate)brush.BeginAnimation(SolidColorBrush.ColorProperty,new ColorAnimation(target,TimeSpan.FromMilliseconds(duration)));
- else brush.Color=target;}
+ SolidColorBrush brush;
+ if(!linkBrushes.TryGetValue(button,out brush)){brush=new SolidColorBrush(target);linkBrushes[button]=brush;button.Foreground=brush;}
+ Color from=brush.Color;brush.BeginAnimation(SolidColorBrush.ColorProperty,null);brush.Color=target;
+ if(animate&&from!=target){var fade=new ColorAnimation(from,target,TimeSpan.FromMilliseconds(duration)){FillBehavior=FillBehavior.Stop};
+ fade.Completed+=delegate{brush.BeginAnimation(SolidColorBrush.ColorProperty,null);};brush.BeginAnimation(SolidColorBrush.ColorProperty,fade);}}
  static void OpenExternalLink(string url){Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}
  void LoadLanguage(){
  t=strings[0];
@@ -183,7 +186,7 @@ class App {
  Scan();bool done=rs?e.rs!=x.rs:tex?x.managed?!e.managed:e.installed:reset?File.ReadAllBytes(Path.Combine(x.root,"LightingTweaks.ini")).SequenceEqual(Engine.Bytes("LightingTweaks.ini")):mode=="select"?removePreset?e.preset==PresetKind.Missing:e.preset!=PresetKind.Missing:e.key==(mode=="eight"?56:36);OperationInfo(done?t[24]:t[21]+" · "+label);
  }catch(Exception err){Scan();OperationInfo(err.Message);MessageBox.Show(w,err.Message,w.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
  finally{busy=false;path.IsEnabled=B("browse").IsEnabled=!locked;B("lang").IsEnabled=true;string msg=L("operation").Text;object tip=L("operation").ToolTip;Render();if(timer.IsEnabled)Disable();L("operation").Text=msg;L("operation").ToolTip=tip;}}
- [STAThread]static void Main(string[] args){try{if(args.Length>0&&args[0]=="--test-theme"){TestThemes();return;}if(args.Length>0&&args[0]=="--test-ui"){TestV11();return;}if(args.Length>0&&args[0]=="--test-resources"){Tests.Resources();return;}if(args.Length>0&&args[0]=="--test-language"){TestLanguage();return;}var app=new App();app.Build();if(args.Length>0&&args[0]=="--test"){app.Test();return;}new Application().Run(app.w);}catch(Exception ex){if(args.Length>0){File.WriteAllText("error.txt",ex.ToString());Environment.ExitCode=1;}else MessageBox.Show(ex.Message);}}
+ [STAThread]static void Main(string[] args){try{if(args.Length>0&&args[0]=="--test-editing"){TestEditing(64);return;}if(args.Length>0&&args[0]=="--test-large-editing"){TestEditing(512);return;}if(args.Length>0&&args[0]=="--test-configuration"){TestConfiguration();return;}if(args.Length>0&&args[0]=="--test-memory"){TestMemory();return;}if(args.Length>0&&args[0]=="--test-theme"){TestThemes();return;}if(args.Length>0&&args[0]=="--test-ui"){TestV11();return;}if(args.Length>0&&args[0]=="--test-resources"){Tests.Resources();return;}if(args.Length>0&&args[0]=="--test-language"){TestLanguage();return;}var app=new App();app.Build();if(args.Length>0&&args[0]=="--test"){app.Test();return;}new Application().Run(app.w);}catch(Exception ex){if(args.Length>0){File.WriteAllText("error.txt",ex.ToString());Environment.ExitCode=1;}else MessageBox.Show(ex.Message);}}
  static void CheckTheme(App app,bool dark,bool? moon=null){
  PumpUntil(()=>!app.palette.Transitioning&&!app.themeIcon.Transitioning);app.w.UpdateLayout();
  if(app.palette.Dark!=dark||app.palette.Transitioning||app.themeIcon.Transitioning||app.themeIcon.ShowingMoon!=(moon??dark)||((SolidColorBrush)((Border)app.w.FindName("shell")).Background).Color!=((SolidColorBrush)C(dark?"#1B1C20":"#F4F3EF")).Color||((SolidColorBrush)app.path.Foreground).Color!=((SolidColorBrush)C(dark?"#F4F4F5":"#25282E")).Color)throw new Exception("Theme did not settle on the requested palette and symbol");}

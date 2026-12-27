@@ -25,3 +25,9 @@ __pycache__/
 *.log
 Thumbs.db
 Desktop.ini
+
+/configuration-test.txt
+/memory-test.csv
+
+/editing-test.txt
+/large-editing-test.txt

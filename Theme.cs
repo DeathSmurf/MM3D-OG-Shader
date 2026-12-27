@@ -6,11 +6,17 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Collections.Generic;
 using Microsoft.Win32;
+using System.Windows.Data;
 
 sealed class ThemePalette {
  public readonly ResourceDictionary Resources=new ResourceDictionary();
  public bool Dark {get;private set;}
  public bool Transitioning {get;private set;}
+ sealed class ColorSource:DependencyObject {
+ public static readonly DependencyProperty ValueProperty=DependencyProperty.Register("Value",typeof(Color),typeof(ColorSource));
+ public Color Value {get{return (Color)GetValue(ValueProperty);}set{SetValue(ValueProperty,value);}}
+ }
+ readonly Dictionary<string,ColorSource> sources=new Dictionary<string,ColorSource>();
  readonly Dictionary<string,Color> targets=new Dictionary<string,Color>();int revision;
  static readonly string[] colors={
  "PrimaryText|#F4F4F5|#25282E",
@@ -59,10 +65,17 @@ sealed class ThemePalette {
  public void Set(bool dark,bool animate=false){
  Dark=dark;int current=++revision;Transitioning=animate;bool completionAdded=false;
  foreach(var line in colors){var fields=line.Split('|');Color color=(Color)ColorConverter.ConvertFromString(fields[dark?1:2]);targets[fields[0]]=color;
- var previous=Resources[fields[0]] as SolidColorBrush;var brush=new SolidColorBrush(color);
- if(animate&&previous!=null){var fade=new ColorAnimation(previous.Color,color,TimeSpan.FromMilliseconds(280)){FillBehavior=FillBehavior.Stop,EasingFunction=new CubicEase{EasingMode=EasingMode.EaseInOut}};
- if(!completionAdded){completionAdded=true;fade.Completed+=delegate{if(current==revision)Transitioning=false;};}brush.BeginAnimation(SolidColorBrush.ColorProperty,fade);}
- Resources[fields[0]]=brush;}
+ var brush=Resources[fields[0]] as SolidColorBrush;
+ if(brush==null){var source=new ColorSource{Value=color};sources[fields[0]]=source;brush=new SolidColorBrush();
+ BindingOperations.SetBinding(brush,SolidColorBrush.ColorProperty,new Binding("Value"){Source=source});Resources[fields[0]]=brush;continue;}
+ // Preserve resource identity so DynamicResource users do not rebuild their references.
+ Color from=brush.Color;brush.BeginAnimation(SolidColorBrush.ColorProperty,null);sources[fields[0]].Value=color;
+ if(animate&&from!=color){
+ var fade=new ColorAnimation(from,color,TimeSpan.FromMilliseconds(280)){FillBehavior=FillBehavior.Stop,EasingFunction=new CubicEase{EasingMode=EasingMode.EaseInOut}};
+ bool completesTransition=!completionAdded;completionAdded=true;
+ fade.Completed+=delegate{if(current!=revision)return;brush.BeginAnimation(SolidColorBrush.ColorProperty,null);if(completesTransition)Transitioning=false;};
+ brush.BeginAnimation(SolidColorBrush.ColorProperty,fade);}
+ }
  if(!completionAdded)Transitioning=false;}
  public static bool WindowsDark(){
  try{using(var key=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")){
