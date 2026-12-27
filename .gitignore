@@ -6,11 +6,13 @@
 /error.txt
 /test.txt
 /language-test.txt
+/theme-test.txt
 /resource-test.txt
 /ui-test.txt
 /v1.1-preview.png
 /v1.1-blocked.png
 /v1.3-*.png
+/v2.0-*.png
 /preview.png
 /menu.png
 

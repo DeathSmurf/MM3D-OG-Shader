@@ -12,6 +12,7 @@ using Microsoft.Win32;
 using System.Windows.Media.Imaging;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
+using System.Windows.Data;
 
 class App {
  ContextMenu menu;Window w;Engine e;bool busy,locked,languageChanging;int languageRevision;
@@ -21,7 +22,17 @@ class App {
  readonly string languageFile;
  readonly Func<bool> gameRunning;
  readonly Action<string> openLink;
- App(string languageFile=null,Func<bool> gameRunning=null,Action<string> openLink=null){this.languageFile=languageFile??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MM3D OG-Shader","language.txt");this.gameRunning=gameRunning??GameActivity.IsRunning;this.openLink=openLink??OpenExternalLink;}
+ readonly Func<bool> windowsDark;
+ ThemePalette palette;ThemeIcon themeIcon;bool manualTheme;
+ App(string languageFile=null,Func<bool> gameRunning=null,Action<string> openLink=null,Func<bool> windowsDark=null){this.languageFile=languageFile??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MM3D OG-Shader","language.txt");this.gameRunning=gameRunning??GameActivity.IsRunning;this.openLink=openLink??OpenExternalLink;this.windowsDark=windowsDark??ThemePalette.WindowsDark;}
+ void ApplyTheme(bool dark){
+ palette.Set(dark,true);themeIcon.SetTheme(dark);foreach(var button in new[]{henrikoPatreon,henrikoWebsite})if(button!=null)LinkColor(button,true,280);UpdateThemeName();}
+ void UpdateThemeName(){if(t!=null)System.Windows.Automation.AutomationProperties.SetName(B("theme"),t[palette.Dark?42:43]);}
+ void LinkColor(Button button,bool animate,int duration=180){
+ Color target=palette.Target(button.IsMouseOver||button.IsKeyboardFocused?"AccentIcon":"PrimaryText");
+ var current=button.Foreground as SolidColorBrush;var brush=new SolidColorBrush(current==null?target:current.Color);button.Foreground=brush;
+ if(animate)brush.BeginAnimation(SolidColorBrush.ColorProperty,new ColorAnimation(target,TimeSpan.FromMilliseconds(duration)));
+ else brush.Color=target;}
  static void OpenExternalLink(string url){Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}
  void LoadLanguage(){
  t=strings[0];
@@ -52,7 +63,7 @@ class App {
  bool Blocked(){
  if(!gameRunning())return false;
  if(!locked)LockScreen();return true;}
- void Watch(){if(!Blocked()&&locked)UnlockScreen();}
+ void Watch(){if(!manualTheme){bool dark=windowsDark();if(dark!=palette.Dark)ApplyTheme(dark);}if(!Blocked()&&locked)UnlockScreen();}
  static DoubleAnimation Fade(double from,double to){return new DoubleAnimation(from,to,TimeSpan.FromMilliseconds(380)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseInOut}};}
  void LockScreen(){
  locked=true;timer.Stop();menu.IsOpen=false;foreach(var badge in Indicators())Mark(badge,false);
@@ -84,30 +95,39 @@ class App {
  void RenderReadiness(){
  bool ready=e.valid&&e.rs&&e.installed&&e.selected&&e.preset!=PresetKind.Missing;
  Mark(L("dot"),ready,false,!ready);L("status").Text=t[ready?15:16];L("status").ToolTip=HelpTip(L("status").Text);}
- static void Accent(Button b,bool on){b.Background=C(on?"#F5B343":"#36373B");b.BorderBrush=C(on?"#FFD77F":"#78797C");b.Foreground=on?Brushes.Black:Brushes.White;b.FontWeight=FontWeights.SemiBold;}
+ static void Accent(Button b,bool on){
+ if(on){b.Background=C("#F5B343");b.BorderBrush=C("#FFD77F");b.Foreground=Brushes.Black;}
+ else{b.SetResourceReference(Control.BackgroundProperty,"ButtonSurface");b.SetResourceReference(Control.BorderBrushProperty,"ButtonBorder");b.SetResourceReference(Control.ForegroundProperty,"ButtonText");}b.FontWeight=FontWeights.SemiBold;}
  static TextBlock Label(DockPanel p,double width){var b=new TextBlock{VerticalAlignment=VerticalAlignment.Center};var view=new Viewbox{Width=width,Height=33,StretchDirection=StretchDirection.DownOnly,Child=b,HorizontalAlignment=HorizontalAlignment.Left};p.Children.Add(view);return b;}
  ToolTip HelpTip(string content){
  var tip=new ToolTip{Style=(Style)w.FindResource("AppTooltip"),Content=content};
+ tip.Resources.MergedDictionaries.Add(palette.Resources);
  tip.Opened+=delegate{tip.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(180)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}});};return tip;}
  Button HenrikoLink(string url,bool patreon){
  var glyph=new System.Windows.Shapes.Path{Width=20,Height=20,Stretch=Stretch.Uniform};
- if(patreon){glyph.Data=Geometry.Parse("M2,2 H6 V24 H2 Z M24,9 A8,8 0 1 1 8,9 A8,8 0 1 1 24,9 Z");glyph.Fill=C("#FF6B63");}
- else{glyph.Data=Geometry.Parse("M10,1 A9,9 0 1 1 9.99,1 Z M10,1 C4.8,4.5 4.8,15.5 10,19 C15.2,15.5 15.2,4.5 10,1 M1,10 H19");glyph.Stroke=C("#FFD074");glyph.StrokeThickness=1.4;}
+ if(patreon)glyph.Data=Geometry.Parse("M2,2 H6 V24 H2 Z M24,9 A8,8 0 1 1 8,9 A8,8 0 1 1 24,9 Z");
+ else{glyph.Data=Geometry.Parse("M10,1 A9,9 0 1 1 9.99,1 Z M10,1 C4.8,4.5 4.8,15.5 10,19 C15.2,15.5 15.2,4.5 10,1 M1,10 H19");glyph.StrokeThickness=1.4;}
  var button=new Button{Width=36,Height=32,Margin=new Thickness(24,0,0,0),Content=glyph,Style=(Style)w.FindResource("HenrikoLink"),ToolTip=HelpTip("")};
+ glyph.SetBinding(patreon?System.Windows.Shapes.Shape.FillProperty:System.Windows.Shapes.Shape.StrokeProperty,new Binding("Foreground"){Source=button});
+ button.MouseEnter+=delegate{LinkColor(button,true);};button.MouseLeave+=delegate{LinkColor(button,true);};
+ button.GotKeyboardFocus+=delegate{LinkColor(button,true);};button.LostKeyboardFocus+=delegate{LinkColor(button,true);};LinkColor(button,false);
  button.Click+=delegate{try{openLink(url);}catch(Exception error){MessageBox.Show(w,error.Message,w.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}};return button;}
  void Build(){
  w=(Window)XamlReader.Parse(Engine.Str("window.xaml"));path=(TextBox)w.FindName("path");
+ palette=new ThemePalette(windowsDark());w.Resources.MergedDictionaries.Add(palette.Resources);
+ themeIcon=new ThemeIcon(B("theme"),palette.Dark);
+ B("theme").Click+=delegate{manualTheme=true;ApplyTheme(!palette.Dark);};
  var header=(Border)w.FindName("header");header.MouseLeftButtonDown+=(o,a)=>{if(a.LeftButton==System.Windows.Input.MouseButtonState.Pressed)w.DragMove();};
  B("close").Click+=delegate{w.Close();};B("mini").Click+=delegate{w.WindowState=WindowState.Minimized;};w.Closing+=(o,a)=>a.Cancel=busy;
  var rows=(Panel)w.FindName("rows");
  for(int i=0;i<3;i++){
  var p=new DockPanel{LastChildFill=false,Margin=new Thickness(12,0,6,0)};
- rows.Children.Add(new Border{Child=p,BorderBrush=C("#505156"),BorderThickness=new Thickness(0,0,0,i==2?0:1)});
+ var row=new Border{Child=p,BorderThickness=new Thickness(0,0,0,i==2?0:1)};row.SetResourceReference(Border.BorderBrushProperty,"Divider");rows.Children.Add(row);
  var icon=new System.Windows.Shapes.Path{Data=Geometry.Parse(new[]{"M2,3H28V17H2Z M14,17V23 M8,23H19 M25,18A5,5 0 1 0 25.1,18 M25,15V20 M25,26V30 M17,23H22 M28,23H33","M1,9L16,2 31,9 16,16Z M1,15L16,22 31,15 M1,21L16,28 31,21","M16,6A10,10 0 1 1 15.99,6 M16,6V26 M16,0V4 M16,28V32 M0,16H4 M28,16H32 M5,5L8,8 M24,24L27,27 M5,27L8,24 M24,8L27,5"}[i]),Stroke=C("#FFE4A0"),StrokeThickness=2,Width=34,Height=34,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(6,0,26,0)};
- p.Children.Add(icon);TextBlock n;
+ icon.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty,"IconAccent");p.Children.Add(icon);TextBlock n;
  if(i==1){
  var labels=new StackPanel{VerticalAlignment=VerticalAlignment.Center};n=new TextBlock();
- henrikoSubtitle=new TextBlock{FontSize=11,Foreground=C("#B5B6BC"),Margin=new Thickness(0,1,0,0)};
+ henrikoSubtitle=new TextBlock{FontSize=11,Margin=new Thickness(0,1,0,0)};henrikoSubtitle.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryText");
  labels.Children.Add(n);labels.Children.Add(henrikoSubtitle);p.Children.Add(new Viewbox{Width=285,Height=42,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Center,Child=labels});}
  else n=Label(p,285);
  names[i]=n;n.FontWeight=FontWeights.SemiBold;n.FontSize=17;n.MinWidth=280;
@@ -116,6 +136,7 @@ class App {
  else{var links=new StackPanel{Orientation=Orientation.Horizontal,Width=136,VerticalAlignment=VerticalAlignment.Center};DockPanel.SetDock(links,Dock.Right);p.Children.Add(links);links.Children.Add(henrikoPatreon=HenrikoLink(HenrikoPatreonUrl,true));links.Children.Add(henrikoWebsite=HenrikoLink(HenrikoWebsiteUrl,false));}
  }
  menu=new ContextMenu{Style=(Style)w.FindResource("LanguageList"),VerticalOffset=5};
+ menu.Resources.MergedDictionaries.Add(palette.Resources);
  foreach(var line in strings){var l=line;var item=new MenuItem{Header=line[0],Style=(Style)w.FindResource("LanguageItem")};item.Click+=delegate{SelectLanguage(l);};menu.Items.Add(item);}
  B("lang").Click+=delegate{foreach(MenuItem opt in menu.Items)opt.IsChecked=(string)opt.Header==t[0];menu.PlacementTarget=B("lang");menu.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;menu.IsOpen=true;};
  B("browse").Click+=delegate{var d=new OpenFileDialog{Filter="Project Kafei|Project Kafei.exe"};if(d.ShowDialog(w)==true)path.Text=Path.GetDirectoryName(d.FileName);};
@@ -137,6 +158,7 @@ class App {
  Render();Disable();OperationInfo(sharing?t[17]:ex.Message);L("operation").ToolTip=HelpTip(ex.Message);
  if(sharing){timer.Stop();timer.Interval=TimeSpan.FromMilliseconds(700);timer.Start();}}}
  void Render(){
+ UpdateThemeName();
  L("lockTitle").Text=t[31];L("lockText").Text=t[32];
  ((ToolTip)B("reset").ToolTip).Content=t[33];System.Windows.Automation.AutomationProperties.SetName(B("reset"),t[33]);L("tested").Text=t[34];
  henrikoSubtitle.Text=t[38];((ToolTip)henrikoPatreon.ToolTip).Content=t[40];((ToolTip)henrikoWebsite.ToolTip).Content=t[41];System.Windows.Automation.AutomationProperties.SetName(henrikoPatreon,t[40]);System.Windows.Automation.AutomationProperties.SetName(henrikoWebsite,t[41]);
@@ -161,7 +183,44 @@ class App {
  Scan();bool done=rs?e.rs!=x.rs:tex?x.managed?!e.managed:e.installed:reset?File.ReadAllBytes(Path.Combine(x.root,"LightingTweaks.ini")).SequenceEqual(Engine.Bytes("LightingTweaks.ini")):mode=="select"?removePreset?e.preset==PresetKind.Missing:e.preset!=PresetKind.Missing:e.key==(mode=="eight"?56:36);OperationInfo(done?t[24]:t[21]+" · "+label);
  }catch(Exception err){Scan();OperationInfo(err.Message);MessageBox.Show(w,err.Message,w.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
  finally{busy=false;path.IsEnabled=B("browse").IsEnabled=!locked;B("lang").IsEnabled=true;string msg=L("operation").Text;object tip=L("operation").ToolTip;Render();if(timer.IsEnabled)Disable();L("operation").Text=msg;L("operation").ToolTip=tip;}}
- [STAThread]static void Main(string[] args){try{if(args.Length>0&&args[0]=="--test-ui"){TestV11();return;}if(args.Length>0&&args[0]=="--test-resources"){Tests.Resources();return;}if(args.Length>0&&args[0]=="--test-language"){TestLanguage();return;}var app=new App();app.Build();if(args.Length>0&&args[0]=="--test"){app.Test();return;}new Application().Run(app.w);}catch(Exception ex){if(args.Length>0){File.WriteAllText("error.txt",ex.ToString());Environment.ExitCode=1;}else MessageBox.Show(ex.Message);}}
+ [STAThread]static void Main(string[] args){try{if(args.Length>0&&args[0]=="--test-theme"){TestThemes();return;}if(args.Length>0&&args[0]=="--test-ui"){TestV11();return;}if(args.Length>0&&args[0]=="--test-resources"){Tests.Resources();return;}if(args.Length>0&&args[0]=="--test-language"){TestLanguage();return;}var app=new App();app.Build();if(args.Length>0&&args[0]=="--test"){app.Test();return;}new Application().Run(app.w);}catch(Exception ex){if(args.Length>0){File.WriteAllText("error.txt",ex.ToString());Environment.ExitCode=1;}else MessageBox.Show(ex.Message);}}
+ static void CheckTheme(App app,bool dark,bool? moon=null){
+ PumpUntil(()=>!app.palette.Transitioning&&!app.themeIcon.Transitioning);app.w.UpdateLayout();
+ if(app.palette.Dark!=dark||app.palette.Transitioning||app.themeIcon.Transitioning||app.themeIcon.ShowingMoon!=(moon??dark)||((SolidColorBrush)((Border)app.w.FindName("shell")).Background).Color!=((SolidColorBrush)C(dark?"#1B1C20":"#F4F3EF")).Color||((SolidColorBrush)app.path.Foreground).Color!=((SolidColorBrush)C(dark?"#F4F4F5":"#25282E")).Color)throw new Exception("Theme did not settle on the requested palette and symbol");}
+ static void TestThemes(){
+ var folder=Path.Combine(Path.GetTempPath(),"MM3D-theme-test-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(folder);
+ bool windowsDark=false,running=false;var app=new App(Path.Combine(folder,"language.txt"),()=>running,null,()=>windowsDark);App reopened=null;
+ try{
+ app.Build();app.w.WindowStartupLocation=WindowStartupLocation.Manual;app.w.Left=-10000;app.w.Top=-10000;app.w.Show();app.w.UpdateLayout();CheckTheme(app,false);
+ app.t=app.strings[0];app.Render();app.w.UpdateLayout();Capture(app.w,"v2.0-light-preview.png");
+ app.themeIcon.Hover(true);Pump(150);Capture(app.w,"v2.0-icon-moving-up.png");
+ if(app.palette.Dark||!app.themeIcon.Transitioning||!app.themeIcon.ShowingMoon)throw new Exception("Hover must animate toward the moon without changing the light theme");
+ app.themeIcon.Hover(false);CheckTheme(app,false,true);Capture(app.w,"v2.0-light-theme-hover.png");
+ app.Watch();app.Render();CheckTheme(app,false,true);
+ app.themeIcon.Hover(true);Pump(70);app.themeIcon.Hover(false);app.themeIcon.Hover(true);app.themeIcon.Hover(false);app.themeIcon.Hover(true);app.themeIcon.Hover(false);CheckTheme(app,false);
+ app.B("lang").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));app.menu.UpdateLayout();
+ var menuFace=(Border)app.menu.Template.FindName("languageMenuFace",app.menu);
+ if(((SolidColorBrush)menuFace.Background).Color!=app.palette.Target("MenuSurface"))throw new Exception("Language popup must follow the light theme");
+ var menuImage=new RenderTargetBitmap(180,410,96,96,PixelFormats.Pbgra32);menuImage.Render(app.menu);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(menuImage));using(var output=File.Create("v2.0-light-languages.png"))encoder.Save(output);app.menu.IsOpen=false;
+ var tip=(ToolTip)app.B("reset").ToolTip;tip.ApplyTemplate();var tipFace=(Border)tip.Template.FindName("tooltipFace",tip);
+ if(((SolidColorBrush)tipFace.Background).Color!=app.palette.Target("TooltipSurface"))throw new Exception("Tooltips must follow the light theme");
+ windowsDark=true;app.Watch();if(!app.palette.Transitioning)throw new Exception("Windows theme changes must animate");Pump(100);
+ Color halfway=((SolidColorBrush)((Border)app.w.FindName("shell")).Background).Color;
+ if(halfway==((SolidColorBrush)C("#F4F3EF")).Color||halfway==((SolidColorBrush)C("#1B1C20")).Color)throw new Exception("Theme colors must change gradually");
+ CheckTheme(app,true);if(((SolidColorBrush)tipFace.Background).Color!=app.palette.Target("TooltipSurface")||((SolidColorBrush)menuFace.Background).Color!=app.palette.Target("MenuSurface"))throw new Exception("Existing popups must update with the theme");
+ app.themeIcon.Hover(true);PumpUntil(()=>!app.themeIcon.Transitioning);app.themeIcon.Hover(false);app.Watch();app.Render();CheckTheme(app,true,false);Capture(app.w,"v2.0-dark-theme-hover.png");
+ app.B("theme").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Pump(70);app.B("theme").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));CheckTheme(app,true);
+ windowsDark=false;app.Watch();CheckTheme(app,true);
+ reopened=new App(Path.Combine(folder,"restart-language.txt"),()=>false,null,()=>windowsDark);reopened.Build();if(reopened.palette.Dark)throw new Exception("A new session must detect the current Windows theme");reopened.w.Close();reopened=null;
+ running=true;app.Watch();if(!app.locked||!app.B("theme").IsEnabled)throw new Exception("The theme button must remain available during the ROM lock");
+ app.B("theme").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));CheckTheme(app,false);CheckNeutral(app);
+ foreach(var language in app.strings){app.t=language;app.Render();if(System.Windows.Automation.AutomationProperties.GetName(app.B("theme"))!=language[43])throw new Exception("Localized theme action: "+language[0]);CheckNeutral(app);}
+ app.t=app.strings[0];app.Render();PumpUntil(()=>((FrameworkElement)app.w.FindName("lockScreen")).Opacity>=.99);Capture(app.w,"v2.0-light-blocked.png");
+ app.SelectLanguage(app.strings[1]);app.B("theme").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));PumpUntil(()=>!app.languageChanging);CheckTheme(app,true);CheckNeutral(app);
+ if(app.L("languageName").Text!=app.strings[1][0]||((FrameworkElement)app.w.FindName("workspace")).IsEnabled)throw new Exception("Theme and language transitions must preserve the ROM lock");
+ running=false;app.Watch();PumpUntil(()=>!app.timer.IsEnabled);if(app.locked)throw new Exception("ROM unlock after changing theme");
+ File.WriteAllText("theme-test.txt","Windows theme detection at startup and live updates: OK\r\nSmooth color transition and rapid toggle reversal: OK\r\nManual theme selection lasts for the session: OK\r\nLanguage menu and existing tooltips follow both palettes: OK\r\nTheme switching during ROM lock and language transition: OK\r\nLocalized theme action: 12/12 OK\r\n");
+ }finally{if(reopened!=null)reopened.w.Close();if(app.w!=null)app.w.Close();if(Directory.Exists(folder))Directory.Delete(folder,true);}}
  static void TestLanguage(){
  var folder=Path.Combine(Path.GetTempPath(),"MM3D-language-test-"+Guid.NewGuid().ToString("N"));
  string file=Path.Combine(folder,"settings","language.txt");var app=new App(file,()=>true);App reopened=null;
@@ -222,7 +281,7 @@ class App {
  static void TestV11(){
  var previousContext=System.Threading.SynchronizationContext.Current;System.Threading.SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
  var folder=Path.Combine(Path.GetTempPath(),"MM3D-v11-test-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(folder);
- bool running=false;var openedLinks=new System.Collections.Generic.List<string>();var app=new App(Path.Combine(folder,"settings","language.txt"),()=>running,url=>openedLinks.Add(url));Window native=null;App startup=null;
+ bool running=false;var openedLinks=new System.Collections.Generic.List<string>();var app=new App(Path.Combine(folder,"settings","language.txt"),()=>running,url=>openedLinks.Add(url),()=>true);Window native=null;App startup=null;
  try{
  int pid=Process.GetCurrentProcess().Id;
  native=new Window{Title="Project Kafei · Launcher",Width=200,Height=100,WindowStartupLocation=WindowStartupLocation.Manual,Left=-10000,Top=-10000,ShowInTaskbar=false,ShowActivated=false};
@@ -239,7 +298,7 @@ class App {
  if(!openedLinks.SequenceEqual(new[]{"https://www.patreon.com/cw/henrikomagnifico","https://www.henrikomagnifico.com/texture-packs"}))throw new Exception("Henriko link destinations");
  bool detectedHenriko=app.e.hen;
  foreach(var language in app.strings){
- if(language.Length!=42)throw new Exception("Translation fields: "+language[0]);app.t=language;app.Render();
+ if(language.Length!=44)throw new Exception("Translation fields: "+language[0]);app.t=language;app.Render();
  if((string)((ToolTip)app.B("reset").ToolTip).Content!=language[33]||app.L("tested").Text!=language[34]||!app.L("tested").Text.Contains("v1.2.0")||app.henrikoSubtitle.Text!=language[38]||(string)((ToolTip)app.henrikoPatreon.ToolTip).Content!=language[40]||(string)((ToolTip)app.henrikoWebsite.ToolTip).Content!=language[41])throw new Exception("New translations: "+language[0]);
  app.e.hen=false;app.Render();if(app.checks[1].Text!="−"||BadgeColor(app.checks[1])!=((SolidColorBrush)C("#A46B17")).Color||app.states[1].Text!=language[39])throw new Exception("Optional Henriko state: "+language[0]);
  app.e.hen=true;app.Render();if(app.checks[1].Text!="✓"||BadgeColor(app.checks[1])!=((SolidColorBrush)C("#32762C")).Color||app.states[1].Text!=language[5])throw new Exception("Detected Henriko state: "+language[0]);}
@@ -285,7 +344,10 @@ class App {
  tip.PlacementTarget=control;tip.IsOpen=true;PumpUntil(()=>tip.HasAnimatedProperties);
  if(!tip.HasAnimatedProperties)throw new Exception("Tooltip fade");PumpUntil(()=>tip.Opacity>=0.99);tip.IsOpen=false;}
  app.path.Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Project Kafei");Pump(500);app.w.UpdateLayout();Capture(app.w,"v1.3-preview.png");
- app.t=app.strings[0];app.Render();app.w.UpdateLayout();Capture(app.w,"v1.3-es-preview.png");app.t=app.strings[1];app.Render();
+ app.t=app.strings[0];app.Render();app.w.UpdateLayout();Capture(app.w,"v1.3-es-preview.png");
+ app.henrikoPatreon.Focus();Pump(250);Capture(app.w,"v2.0-patreon-highlight.png");
+ app.henrikoWebsite.Focus();Pump(250);Capture(app.w,"v2.0-website-highlight.png");
+ app.B("close").Focus();Pump(250);app.t=app.strings[1];app.Render();
  detectedHenriko=app.e.hen;app.e.hen=false;app.Render();app.w.UpdateLayout();Capture(app.w,"v1.3-optional.png");app.e.hen=detectedHenriko;app.Render();
  var expectedSymbols=app.Indicators().Select(b=>b.Text).ToArray();var expectedColors=app.Indicators().Select(BadgeColor).ToArray();
  running=true;app.Watch();var body=(FrameworkElement)app.w.FindName("workspace");var blur=body.Effect as BlurEffect;var screen=(FrameworkElement)app.w.FindName("lockScreen");
@@ -303,7 +365,7 @@ class App {
  }finally{if(startup!=null&&startup.w!=null)startup.w.Close();if(native!=null)native.Close();if(app.w!=null)app.w.Close();if(Directory.Exists(folder))Directory.Delete(folder,true);System.Threading.SynchronizationContext.SetSynchronizationContext(previousContext);}}
  void Test(){
  var r=new System.Text.StringBuilder();r.AppendLine("real "+e.valid+" "+e.id+" "+e.rs+" "+e.hen+" "+e.selected+" "+e.key);
- foreach(var l in strings){if(l.Length!=42)throw new Exception(l[0]);t=l;Render();if(actions[2].Content.ToString()!=l[e.external?26:e.managed?30:29]||names[2].Text!=l[28])throw new Exception(l[0]);}
+ foreach(var l in strings){if(l.Length!=44)throw new Exception(l[0]);t=l;Render();if(actions[2].Content.ToString()!=l[e.external?26:e.managed?30:29]||names[2].Text!=l[28])throw new Exception(l[0]);}
  t=strings[0];Render();w.Show();w.UpdateLayout();var bmp=new RenderTargetBitmap(810,606,96,96,PixelFormats.Pbgra32);bmp.Render(w);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bmp));using(var fs=File.Create("preview.png"))encoder.Save(fs);
  B("lang").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));menu.UpdateLayout();
  var pic=new RenderTargetBitmap(180,410,96,96,PixelFormats.Pbgra32);pic.Render(menu);var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(pic));using(var fs=File.Create("menu.png"))png.Save(fs);menu.IsOpen=false;w.Hide();

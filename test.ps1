@@ -9,7 +9,8 @@ $resultsDirectory = Join-Path $PSScriptRoot 'build\test-results'
 [void](New-Item -ItemType Directory -Path $resultsDirectory -Force)
 $cases = @(
     @{ Argument = '--test-resources'; Report = 'resource-test.txt' },
-    @{ Argument = '--test-language'; Report = 'language-test.txt' }
+    @{ Argument = '--test-language'; Report = 'language-test.txt' },
+    @{ Argument = '--test-theme'; Report = 'theme-test.txt' }
 )
 if ($Integration) {
     $cases += @{ Argument = '--test-ui'; Report = 'ui-test.txt' }

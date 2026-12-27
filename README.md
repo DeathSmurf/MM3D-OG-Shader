@@ -18,6 +18,9 @@ Download the ZIP from the [latest release](https://github.com/DeathSmurf/MM3D-OG
 - ReShade and `LightingTweaks.ini` preset configuration.
 - Install/remove button for `LightingTweaks.ini`, with backups and preservation of unrelated ReShade settings.
 - Henriko textures are optional. Their row includes the “Optional textures” subtitle and links to the creator's Patreon and texture-pack website.
+- Borderless Henriko icons adapt to the theme, with a soft amber highlight on hover.
+- Light and dark themes follow Windows, with smooth transitions and a sun/moon button for manual switching. Both keep the amber accent.
+- The header initially shows a moon in dark mode and a sun in light mode. Each hover alternates the icon with an upward reel animation and keeps it when the pointer leaves; clicking changes the theme.
 - Missing Henriko textures are marked with an orange minus and “Optional”; detected textures keep the green check.
 - Yellow rebuild button with a black symbol, a press animation, and a fading “Rebuild preset” tooltip. The replaced preset is backed up.
 - Consistent dark tooltips with an amber border and a smooth fade-in throughout the interface.

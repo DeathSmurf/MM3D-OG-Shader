@@ -1,37 +1,27 @@
-## Español
-
-MM3D OG-Shader v1.4 para Project Kafei.
-
-- Los textos emergentes de Patreon y la web de Henriko usan el mismo diseño que «Reconstruir preset».
-- Fondo oscuro, texto claro, borde amarillo y aparición suave también en los avisos del preset y del estado.
-- Campo de ruta de Project Kafei un 30 % más corto, con el campo, «Examinar» y el verificador alineados y centrados como conjunto.
-- Título «Project Kafei» en amarillo anaranjado y filas de configuración alineadas con el borde derecho de «Examinar».
-- Etiquetas «Preset seleccionado» y «Tecla de acceso a ReShade» alineadas a la izquierda sin desplazar los controles.
-- Cambio de idioma con desvanecimiento suave de los textos, también durante el bloqueo.
-- El pie muestra solo «Todo listo para jugar.» o «Faltan recursos por instalar.», con verificación verde o círculo naranja con un signo menos. Las texturas de Henriko no son necesarias para el estado listo.
-- Botones de acción con Segoe UI en seminegrita, como el selector de idioma, y campo del preset ajustado al ancho de LightingTweaks.ini.
-- Botón «Instalar/Quitar» para el preset, con el mismo margen hasta el verificador que «Examinar» y con copia del archivo retirado.
-- Corregido el error de startIndex al procesar archivos INI vacíos o sin cabecera UTF-8.
-
-Descarga el ZIP, extrae su contenido y consulta Leeme-Readme.txt.
-
-El código original está bajo MIT: puedes modificarlo y redistribuirlo sin pedir permiso, conservando el crédito y la licencia. Los recursos de terceros mantienen sus condiciones originales; el ZIP incluye los avisos correspondientes.
-
 ## English
 
-MM3D OG-Shader v1.4 for Project Kafei.
+MM3D OG-Shader v2.0 for Project Kafei.
 
-- Henriko's Patreon and website tooltips now match the “Rebuild preset” design.
-- Dark background, light text, amber border, and a smooth fade-in also apply to preset and status tooltips.
-- Project Kafei path field shortened by 30%, with the field, Browse button, and verification indicator aligned and centered as one group.
-- Amber “Project Kafei” heading and settings rows aligned with the right edge of Browse.
-- Preset and ReShade shortcut labels aligned to the left without moving the controls.
-- Smooth text fade when changing languages, including while the installer is locked.
-- The footer shows only “Ready to play.” or “Some resources still need to be installed.”, with a green check or an orange minus. Henriko textures are not required for readiness.
-- Action buttons use Segoe UI Semibold to match the language selector, and the preset field fits the LightingTweaks.ini filename.
-- Preset Install/Remove button with the same verification-indicator spacing as Browse and a backup of the removed file.
-- Fixed the startIndex error when processing empty INI files or files without a UTF-8 BOM.
+- Borderless icons for Henriko's Patreon and texture-pack website: white in the dark theme and dark in the light theme.
+- A smooth amber highlight and subtle circular glow on hover or keyboard focus.
+- Windows light/dark theme detection, with live updates until a theme is selected manually.
+- The header initially shows a moon in dark mode and a sun in light mode. Each hover alternates the symbol with an upward reel animation and vertical motion trails. The chosen icon remains after the pointer leaves, without changing the theme.
+- Click the sun/moon button to switch themes with a smooth color transition. It remains borderless, without a hover background or press effect.
+- A light palette with the same amber accent; menus, tooltips and the ROM lock follow the selected theme.
 
-Download the ZIP, extract its contents, and follow the English instructions in Leeme-Readme.txt.
+Download the ZIP, extract its contents, and follow Leeme-Readme.txt.
+Original code is MIT-licensed. Third-party resources retain their own licenses and credits.
 
-The original code is MIT-licensed: you may modify and redistribute it without asking permission, retaining the copyright and license notices. Third-party resources retain their own terms; the ZIP includes the applicable notices.
+## Español
+
+MM3D OG-Shader v2.0 para Project Kafei.
+
+- Iconos sin marcos para el Patreon y la web de texturas de Henriko: blancos en el tema oscuro y oscuros en el tema claro.
+- Iluminación anaranjada suave y halo circular discreto al pasar el mouse o enfocar con el teclado.
+- Detección del tema claro u oscuro de Windows y actualización automática hasta elegir un tema manualmente.
+- La cabecera empieza con luna en oscuro y sol en claro. Cada entrada del mouse alterna el símbolo con un carrete ascendente y estela vertical. El icono elegido se conserva al retirar el puntero, sin cambiar el tema.
+- El botón de sol/luna alterna el tema con una transición suave de colores. Sigue sin marcos, fondo de hover ni efecto de pulsación.
+- Paleta clara con el mismo acento anaranjado; los menús, textos emergentes y el bloqueo de la ROM siguen el tema seleccionado.
+
+Descarga el ZIP, extrae su contenido y consulta Leeme-Readme.txt.
+El código original está bajo MIT. Los recursos de terceros conservan sus licencias y créditos.

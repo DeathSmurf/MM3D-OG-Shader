@@ -18,6 +18,9 @@ Descarga el ZIP de la [última versión](https://github.com/DeathSmurf/MM3D-OG-S
 - Configuración de ReShade y del preset `LightingTweaks.ini`.
 - Botón «Instalar/Quitar» para `LightingTweaks.ini`, con copias de seguridad y conservación de los demás ajustes de ReShade.
 - Las texturas de Henriko son opcionales. Su fila incluye el subtítulo «Texturas opcionales» y enlaces al Patreon del autor y a su web de texturas.
+- Los iconos de Henriko se adaptan al tema, sin marcos y con iluminación anaranjada suave al pasar el mouse.
+- Temas claro y oscuro según Windows, con transiciones suaves y un botón de sol/luna para alternar manualmente. Ambos conservan el acento anaranjado.
+- La cabecera empieza con luna en oscuro y sol en claro. Cada entrada del mouse alterna el icono con un carrete ascendente y lo conserva al retirar el puntero; el tema cambia al hacer clic.
 - Si no están presentes, se muestra un círculo naranja con un signo menos y «Opcional»; si se detectan, conservan la verificación verde.
 - Botón amarillo de reconstrucción con símbolo negro, animación de presión y texto emergente suave «Reconstruir preset». Guarda una copia del preset sustituido.
 - Textos emergentes oscuros, con borde amarillo y aparición suave, en toda la interfaz.

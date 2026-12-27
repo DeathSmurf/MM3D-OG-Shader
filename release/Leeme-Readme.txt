@@ -1,4 +1,4 @@
-MM3D OG-Shader v1.4 | Project Kafei | Windows x64
+MM3D OG-Shader v2.0 | Project Kafei | Windows x64
 Mod de restauración de sombras para The Legend of Zelda: Majora's Mask 3D.
 Texturas y preset: Soska Koyama. Herramienta: deathsmurf.
 ReShade 6.9.1 Addon incluido.
@@ -12,6 +12,7 @@ ESPAÑOL
 6. Para reconstruir el preset original, pulsa el botón amarillo ↻ (Reconstruir preset).
 Indicador del preset: verde = original; naranja = modificado; rojo = no existe.
 Las texturas de Henriko son opcionales. Los iconos de su fila abren su Patreon (izquierda) y su web de texturas (derecha).
+El tema sigue el de Windows al iniciar. Pulsa el icono de sol/luna para alternar suavemente entre claro y oscuro durante esta sesión. El hover alterna el icono y lo conserva al retirar el mouse.
 Durante el bloqueo por la ROM, los verificadores quedan grises y vacíos; al desbloquearse recuperan su estado.
 Conserva la carpeta .MM3D-backups para restaurar los archivos.
 
@@ -24,6 +25,7 @@ ENGLISH
 6. To restore the original preset, click the yellow ↻ button (Rebuild preset).
 Preset indicator: green = original; orange = modified; red = missing.
 Henriko textures are optional. The row icons open the creator's Patreon (left) and texture-pack website (right).
+The theme follows Windows at startup. Click the sun/moon icon to switch smoothly between light and dark for this session. Hover alternates the icon and keeps it when the pointer leaves.
 Verification circles are gray and empty during the ROM lock and recover their status when unlocked.
 Keep the .MM3D-backups folder to restore files.
 
@@ -36,6 +38,7 @@ PORTUGUÊS
 6. Para restaurar o preset original, clique no botão amarelo ↻ (Reconstruir predefinição).
 Indicador do preset: verde = original; laranja = modificado; vermelho = ausente.
 As texturas de Henriko são opcionais. Os ícones abrem o Patreon (esquerda) e o site de texturas (direita) do autor.
+O tema segue o Windows ao iniciar. Clique no ícone de sol/lua para alternar suavemente entre claro e escuro durante esta sessão. Passar o mouse alterna o ícone e ele permanece ao retirar o cursor.
 Os indicadores ficam cinzentos e vazios durante o bloqueio da ROM e recuperam o estado ao desbloquear.
 Guarde a pasta .MM3D-backups para restaurar os arquivos.
 
