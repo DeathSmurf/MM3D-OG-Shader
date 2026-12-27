@@ -1,14 +1,27 @@
-MM3D OG-Shader v2.1.1.
+MM3D OG-Shader v2.1 for Project Kafei.
 
-## Fix
+**Updated v2.1 build:** this replaces the initial v2.1 downloads with the corrected configuration lookup implementation. Replace any earlier v2.1 executable with this build.
 
-- Fixed slow configuration lookups when an INI contains millions of short profile and directory entries. Section headers are located in byte blocks, and section offsets are reused until the file changes.
-- Configuration values are read fresh; cached offsets are invalidated when file size or modification time changes.
-- The installer remains usable while the Project Kafei launcher is open. Existing ROM-only blocking, visual design and animations are preserved.
+## Improvements
+
+- Greatly reduced memory use when reading large Qt configuration files.
+- Fixed slow repeated lookups in configurations containing millions of short profile and directory entries. Section headers are located in byte blocks and their positions are reused until the file changes. Values are read fresh on each lookup.
+- INI editing, backups and restoration use bounded buffers and temporary files while preserving unrelated bytes and user settings.
+- Theme brushes are reused and completed color animations are released. The existing design and smooth transitions are preserved.
+- Texture installation and existing-file checksums use streams.
+- The installer remains usable while the Project Kafei launcher is open. The existing ROM-only lock remains unchanged.
 
 ## Validation
 
-- A lookup against the affected 878,263,837-byte configuration took 5,382 ms in v2.1 and 358 ms on the first corrected lookup. One hundred subsequent corrected lookups took 28 ms in total on the same machine.
-- Added tests for 2,097,152 short profile lines, repeated lookups, file changes, headers crossing block boundaries and UTF-16 compatibility.
+- On the affected 878,263,837-byte INI, one lookup decreased from 5,382 ms in the initial build to 358 ms on the first corrected lookup. One hundred subsequent corrected lookups took 28 ms in total.
+- Local UI memory measurements were about 89–93 MiB of working set, compared with roughly 1 GiB in the v2.0 baseline on the same installation.
+- Editing and restoring a synthetic 512 MiB INI increased sampled private memory by 1.29 MiB in the engine-only test.
+- Regression coverage includes 2,097,152 short profile lines, cache invalidation, block-boundary headers, UTF-16 compatibility, theme transitions, 12 languages, installation and restoration of 710 textures, and preservation of user changes.
 
-These timings are local configuration-lookup measurements, not Project Kafei or ROM startup benchmarks.
+These are local measurements; lookup timings are not game or ROM startup benchmarks. Memory use and timings vary by system and workload.
+
+## Download
+
+Download **MM3D.OG-Shader.v2.1.zip**, extract it, and follow **Leeme-Readme.txt**. Windows x64 and .NET Framework 4.8 are required. SHA-256 checksums are included with the release assets.
+
+Original project code is MIT-licensed. Third-party resources retain their own licenses and credits.
