@@ -38,6 +38,16 @@ class Tests{
  File.Delete(config);if(Engine.ReShadeEnabled(target,applications,6))throw new Exception("Removed ReShade configuration");
  File.WriteAllText("resource-test.txt","ReShade 6.9.1 Addon version and SHA256: OK\r\nResource bundle (710 textures, one installer): OK\r\nLegacy and modern Vulkan configuration detection: OK\r\n");
  }finally{Directory.Delete(folder,true);}}
+ static void PresetIniCases(string root){
+ string preset=Path.Combine(root,"LightingTweaks.ini");var x=new Engine(root);
+ foreach(string initial in new[]{"","[GENERAL]\r\nPresetPath=previous.ini\r\n[STYLE]\r\nTheme=9\r\n","\uFEFF[GENERAL]\r\nPresetPath=previous.ini\r\n[STYLE]\r\nTheme=9\r\n"}){
+ byte[] before=new UTF8Encoding(false).GetBytes(initial);foreach(string file in x.ini)File.WriteAllBytes(file,before);
+ x.Set(0);foreach(string file in x.ini){
+ byte[] after=File.ReadAllBytes(file);bool hasBom=after.Length>=3&&after[0]==0xEF&&after[1]==0xBB&&after[2]==0xBF;
+ if(hasBom!=initial.StartsWith("\uFEFF",StringComparison.Ordinal)||Engine.Get(file,"GENERAL","PresetPath")!=preset||initial.Length>0&&Engine.Get(file,"STYLE","Theme")!="9")throw new Exception("INI encoding or existing settings were not preserved");}
+ x.Undo(x.Latest());foreach(string file in x.ini)if(!File.ReadAllBytes(file).SequenceEqual(before))throw new Exception("INI encoding restoration");}
+ foreach(string file in x.ini)File.Delete(file);x.Set(0);
+ if(x.ini.Any(file=>Engine.Get(file,"GENERAL","PresetPath")!=preset))throw new Exception("New INI preset installation");}
  public static void Run(StringBuilder report){
  var game=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Project Kafei");
  var test=Path.Combine(Path.GetTempPath(),"MM3D-test-"+Guid.NewGuid().ToString("N").Substring(0,12));Directory.CreateDirectory(test);
@@ -56,6 +66,13 @@ class Tests{
  foreach(var f in x.ini)File.WriteAllText(f,"[GENERAL]\r\nPresetPath=old.ini\r\n[INPUT]\r\nKeyOverlay=36,0,0,0\r\n");
  x.Set(0);scan().Set(56);if(scan().key!=56||x.ini.Any(f=>!Engine.Get(f,"GENERAL","PresetPath").EndsWith("LightingTweaks.ini")))throw new Exception("set");
  File.AppendAllText(x.ini[1],"[STYLE]\r\nTheme=3\r\n");x.Undo(x.Latest());x.Undo(x.Latest());if(!File.ReadAllText(x.ini[1]).Contains("Theme=3"))throw new Exception("style");if(scan().key!=36||x.ini.Any(f=>Engine.Get(f,"GENERAL","PresetPath")!="old.ini"))throw new Exception("undo");
- report.AppendLine("INI x2 OK");}finally{if(test.StartsWith(Path.GetTempPath())&&Path.GetFileName(test).StartsWith("MM3D-test-"))Directory.Delete(test,true);}
+ report.AppendLine("INI x2 OK");PresetIniCases(test);report.AppendLine("Empty, missing, plain UTF-8 and UTF-8 BOM INI files OK");
+ File.Delete(Path.Combine(test,"LightingTweaks.ini"));scan().Set(0);
+ string preset=Path.Combine(test,"LightingTweaks.ini");byte[] custom=Encoding.UTF8.GetBytes("custom preset contents");File.WriteAllBytes(preset,custom);
+ File.WriteAllText(x.ini[1],"[GENERAL]\r\nPresetPath=another.ini\r\n[STYLE]\r\nTheme=7\r\n");byte[] unrelated=File.ReadAllBytes(x.ini[1]);
+ scan().RemovePreset();if(File.Exists(preset)||Engine.Get(x.ini[0],"GENERAL","PresetPath")!=""||!File.ReadAllBytes(x.ini[1]).SequenceEqual(unrelated))throw new Exception("preset removal");
+ string removal=Directory.GetDirectories(x.store,"preset-remove-*").Single();scan().Undo(Path.GetFileName(removal));
+ if(!File.ReadAllBytes(preset).SequenceEqual(custom)||Engine.Get(x.ini[0],"GENERAL","PresetPath")!=preset||!File.ReadAllBytes(x.ini[1]).SequenceEqual(unrelated))throw new Exception("preset removal undo");
+ report.AppendLine("Preset install/remove, custom backup and restore OK");}finally{if(test.StartsWith(Path.GetTempPath())&&Path.GetFileName(test).StartsWith("MM3D-test-"))Directory.Delete(test,true);}
  }
 }

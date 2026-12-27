@@ -43,7 +43,7 @@ class Engine {
  public static string Get(string f,string group,string name){
  var m=Regex.Match(Read(f),Section("",group));return Regex.Match(m.Groups["body"].Value,@"(?im)^"+Regex.Escape(name)+@"[ \t]*=[ \t]*([^\r\n]*)").Groups[1].Value.Trim().Trim('"');}
  static byte[] Edit(string f,string group,Dictionary<string,string> kv){
- var b=File.Exists(f)?File.ReadAllBytes(f):new byte[0];var enc=new UTF8Encoding(false,true);var s=enc.GetString(b);var bom=s.StartsWith("\uFEFF")?"\uFEFF":"";s=s.Substring(bom.Length);
+ var b=File.Exists(f)?File.ReadAllBytes(f):new byte[0];var enc=new UTF8Encoding(false,true);var s=enc.GetString(b);var bom=s.StartsWith("\uFEFF",StringComparison.Ordinal)?"\uFEFF":"";s=s.Substring(bom.Length);
  var nl=s.Contains("\r\n")?"\r\n":"\n";var m=Regex.Match(s,Section(s,group));if(!m.Success){s+=nl+"["+group+"]"+nl;m=Regex.Match(s,Section(s,group));}
  var g=m.Groups["body"];string t=g.Value;
  foreach(var pair in kv){var r=new Regex(@"(?im)^"+Regex.Escape(pair.Key)+@"[ \t]*=[^\r\n]*");string v=pair.Key+"="+pair.Value;t=r.IsMatch(t)?r.Replace(t,x=>v):t.TrimEnd('\r','\n')+nl+v+nl;}
@@ -133,6 +133,12 @@ class Engine {
  Apply(job,map);}
  public void ResetPreset(){
  Check();Apply("preset-reset-"+DateTime.UtcNow.Ticks,new Dictionary<string,byte[]>{{P.Combine(root,"LightingTweaks.ini"),Bytes("LightingTweaks.ini")}});}
+ public void RemovePreset(){
+ Check();string presetPath=P.Combine(root,"LightingTweaks.ini");var changes=new Dictionary<string,byte[]>();
+ if(File.Exists(presetPath))changes[presetPath]=null;
+ foreach(var file in ini){string selectedPath=Get(file,"GENERAL","PresetPath");
+ if(selectedPath.Length>0&&Same(P.Combine(root,selectedPath),presetPath))changes[file]=Edit(file,"GENERAL",new Dictionary<string,string>{{"PresetPath",""}});}
+ Apply("preset-remove-"+DateTime.UtcNow.Ticks,changes);}
  public void Set(int code){
  Check();var changes=new Dictionary<string,byte[]>();string p=P.Combine(root,"LightingTweaks.ini");
  if(code==0){if(!File.Exists(p))changes[p]=Bytes("LightingTweaks.ini");else if(!Read(p).Contains("Techniques="))throw new IOException(p);}

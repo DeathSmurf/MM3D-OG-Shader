@@ -64,13 +64,16 @@ class App {
  void RenderIndicators(){
  Mark(L("valid"),e.valid);Mark(L("presetOk"),e.preset!=PresetKind.Missing,e.preset==PresetKind.Modified);
  var values=new[]{e.rs,e.hen,e.installed};for(int i=0;i<3;i++)Mark(checks[i],values[i],false,i==1&&!values[i]);Mark(L("dot"),statusOk);}
- static void Accent(Button b,bool on){b.Background=C(on?"#F5B343":"#36373B");b.BorderBrush=C(on?"#FFD77F":"#78797C");b.Foreground=on?Brushes.Black:Brushes.White;b.FontWeight=on?FontWeights.SemiBold:FontWeights.Normal;}
+ static void Accent(Button b,bool on){b.Background=C(on?"#F5B343":"#36373B");b.BorderBrush=C(on?"#FFD77F":"#78797C");b.Foreground=on?Brushes.Black:Brushes.White;b.FontWeight=FontWeights.SemiBold;}
  static TextBlock Label(DockPanel p,double width){var b=new TextBlock{VerticalAlignment=VerticalAlignment.Center};var view=new Viewbox{Width=width,Height=33,StretchDirection=StretchDirection.DownOnly,Child=b,HorizontalAlignment=HorizontalAlignment.Left};p.Children.Add(view);return b;}
+ ToolTip HelpTip(string content){
+ var tip=new ToolTip{Style=(Style)w.FindResource("AppTooltip"),Content=content};
+ tip.Opened+=delegate{tip.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(180)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}});};return tip;}
  Button HenrikoLink(string url,bool patreon){
  var glyph=new System.Windows.Shapes.Path{Width=20,Height=20,Stretch=Stretch.Uniform};
  if(patreon){glyph.Data=Geometry.Parse("M2,2 H6 V24 H2 Z M24,9 A8,8 0 1 1 8,9 A8,8 0 1 1 24,9 Z");glyph.Fill=C("#FF6B63");}
  else{glyph.Data=Geometry.Parse("M10,1 A9,9 0 1 1 9.99,1 Z M10,1 C4.8,4.5 4.8,15.5 10,19 C15.2,15.5 15.2,4.5 10,1 M1,10 H19");glyph.Stroke=C("#FFD074");glyph.StrokeThickness=1.4;}
- var button=new Button{Width=36,Height=32,Margin=new Thickness(24,0,0,0),Content=glyph,Style=(Style)w.FindResource("HenrikoLink")};
+ var button=new Button{Width=36,Height=32,Margin=new Thickness(24,0,0,0),Content=glyph,Style=(Style)w.FindResource("HenrikoLink"),ToolTip=HelpTip("")};
  button.Click+=delegate{try{openLink(url);}catch(Exception error){MessageBox.Show(w,error.Message,w.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}};return button;}
  void Build(){
  w=(Window)XamlReader.Parse(Engine.Str("window.xaml"));path=(TextBox)w.FindName("path");
@@ -97,8 +100,7 @@ class App {
  B("lang").Click+=delegate{foreach(MenuItem opt in menu.Items)opt.IsChecked=(string)opt.Header==t[0];menu.PlacementTarget=B("lang");menu.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;menu.IsOpen=true;};
  B("browse").Click+=delegate{var d=new OpenFileDialog{Filter="Project Kafei|Project Kafei.exe"};if(d.ShowDialog(w)==true)path.Text=Path.GetDirectoryName(d.FileName);};
  foreach(string n in new[]{"select","reset","eight","home"}){string v=n;B(v).Click+=delegate{Run(v);};}
- var resetTip=new ToolTip{Style=(Style)w.FindResource("PresetTooltip")};
- resetTip.Opened+=delegate{resetTip.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(180)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}});};B("reset").ToolTip=resetTip;
+ B("reset").ToolTip=HelpTip("");
  LoadLanguage();path.Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Project Kafei");
  timer.Tick+=delegate{timer.Stop();Scan();};path.TextChanged+=delegate{timer.Stop();timer.Interval=TimeSpan.FromMilliseconds(380);Disable();timer.Start();};
  w.Activated+=delegate{if(!busy&&w.IsLoaded&&!timer.IsEnabled)Scan();};
@@ -108,35 +110,35 @@ class App {
  else Scan();watch.Start();}
  void Disable(){foreach(var b in new[]{actions[0],actions[2],B("eight"),B("home"),B("select"),B("reset")})b.IsEnabled=false;}
  void Progress(int n){L("percent").Text=n+"%";((Border)w.FindName("fill")).Width=7.62*n;}
- void Status(string s,bool ok){statusOk=ok;Mark(L("dot"),ok);L("status").Text=s;L("status").ToolTip=s;}
+ void Status(string s,bool ok){statusOk=ok;Mark(L("dot"),ok);L("status").Text=s;L("status").ToolTip=HelpTip(s);}
  void Scan(){if(Blocked())return;try{e=new Engine(path.Text);Render();}catch(Exception ex){
  int code=ex.HResult&0xFFFF;bool sharing=ex is IOException&&(code==32||code==33||code==2||code==3);
  if(e==null||!e.Matches(path.Text))e=new Engine("");
- Render();Disable();Status(sharing?t[17]:ex.Message,false);L("status").ToolTip=ex.Message;
+ Render();Disable();Status(sharing?t[17]:ex.Message,false);L("status").ToolTip=HelpTip(ex.Message);
  if(sharing){timer.Stop();timer.Interval=TimeSpan.FromMilliseconds(700);timer.Start();}}}
  void Render(){
  L("lockTitle").Text=t[31];L("lockText").Text=t[32];
  ((ToolTip)B("reset").ToolTip).Content=t[33];System.Windows.Automation.AutomationProperties.SetName(B("reset"),t[33]);L("tested").Text=t[34];
- henrikoSubtitle.Text=t[38];henrikoPatreon.ToolTip=t[40];henrikoWebsite.ToolTip=t[41];System.Windows.Automation.AutomationProperties.SetName(henrikoPatreon,t[40]);System.Windows.Automation.AutomationProperties.SetName(henrikoWebsite,t[41]);
- w.Title=L("title").Text="MM3D "+t[1];L("languageName").Text=t[0];B("browse").Content=t[2];L("settings").Text=t[10];L("presetLabel").Text=t[11];L("keyLabel").Text=t[12];B("select").Content=t[13];
- bool ok=e.valid;L("presetOk").ToolTip=t[e.preset==PresetKind.Original?35:e.preset==PresetKind.Modified?36:37];var vals=new[]{e.rs,e.hen,e.installed};
+ henrikoSubtitle.Text=t[38];((ToolTip)henrikoPatreon.ToolTip).Content=t[40];((ToolTip)henrikoWebsite.ToolTip).Content=t[41];System.Windows.Automation.AutomationProperties.SetName(henrikoPatreon,t[40]);System.Windows.Automation.AutomationProperties.SetName(henrikoWebsite,t[41]);
+ w.Title=L("title").Text="MM3D "+t[1];L("languageName").Text=t[0];B("browse").Content=t[2];L("settings").Text=t[10];L("presetLabel").Text=t[11];L("keyLabel").Text=t[12];B("select").Content=t[e.preset==PresetKind.Missing?8:30];
+ bool ok=e.valid;L("presetOk").ToolTip=HelpTip(t[e.preset==PresetKind.Original?35:e.preset==PresetKind.Modified?36:37]);var vals=new[]{e.rs,e.hen,e.installed};
  for(int i=0;i<3;i++){names[i].Text=new[]{"ReShade",t[3],t[28]}[i];states[i].Text=i==1&&!e.hen?t[39]:i==2&&e.partial?t[21]:t[vals[i]?(i==1?5:4):(i==1?7:6)];if(i!=1){bool remove=i==0?e.rs:e.managed;actions[i].Content=i==2&&e.external?t[26]:i==2?t[remove?30:29]:t[remove?9:8];Accent(actions[i],!remove&&i==2);}}
- actions[0].IsEnabled=B("reset").IsEnabled=ok;actions[2].IsEnabled=ok&&e.id!=null&&!e.external;
- B("select").IsEnabled=B("eight").IsEnabled=B("home").IsEnabled=ok&&e.rs;
+ actions[0].IsEnabled=B("reset").IsEnabled=B("select").IsEnabled=ok;actions[2].IsEnabled=ok&&e.id!=null&&!e.external;
+ B("eight").IsEnabled=B("home").IsEnabled=ok&&e.rs;
  Accent(B("eight"),e.key==56);Accent(B("home"),e.key==36);
  L("operation").Text=ok?t[14]:t[17];Progress(ok?100:0);Status(!ok?t[16]:e.id==null?t[23]:t[15],ok&&e.id!=null);RenderIndicators();if(busy||timer.IsEnabled)Disable();}
  async void Run(string mode){
  if(busy||locked||timer.IsEnabled||Blocked())return;busy=true;Disable();path.IsEnabled=B("browse").IsEnabled=B("lang").IsEnabled=false;
  try{
  if(Blocked())return;
- var x=new Engine(path.Text);if(!x.valid||x.rs!=e.rs||x.id!=e.id||x.managed!=e.managed||x.external!=e.external){Scan();return;}
- bool rs=mode=="rs",tex=mode=="tex",reset=mode=="reset";var label=rs||tex?(rs?t[x.rs?9:8]:t[x.managed?30:29])+" · "+(rs?"ReShade":t[28]):reset?t[33]+" · LightingTweaks.ini":mode=="select"?"LightingTweaks.ini":"KeyOverlay • "+(mode=="eight"?"8":"Home");
+ var x=new Engine(path.Text);if(!x.valid||x.rs!=e.rs||x.id!=e.id||x.managed!=e.managed||x.external!=e.external||mode=="select"&&x.preset!=e.preset){Scan();return;}
+ bool rs=mode=="rs",tex=mode=="tex",reset=mode=="reset",removePreset=mode=="select"&&x.preset!=PresetKind.Missing;var label=rs||tex?(rs?t[x.rs?9:8]:t[x.managed?30:29])+" · "+(rs?"ReShade":t[28]):reset?t[33]+" · LightingTweaks.ini":mode=="select"?t[removePreset?30:8]+" · LightingTweaks.ini":"KeyOverlay • "+(mode=="eight"?"8":"Home");
  if((rs||tex)&&MessageBox.Show(w,label+"\n"+(rs?t[20]+"\n"+x.exe+"\n"+(x.rs?"":t[27]+"\n"):"")+t[22]+" → "+x.store+"\n\n"+t[25],w.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
  if(Blocked())return;L("operation").Text=label;Status(t[17],true);Progress(0);
  int last=-1;x.progress=(a,b)=>{int v=a*99/b;if(v!=last){last=v;w.Dispatcher.Invoke(()=>Progress(v));}};
  if(rs)L("percent").Text="Vulkan";
- await Task.Run(()=>{if(rs)x.Setup();else if(tex)x.Textures();else if(reset)x.ResetPreset();else x.Set(mode=="select"?0:mode=="eight"?56:36);});
- Scan();bool done=rs?e.rs!=x.rs:tex?x.managed?!e.managed:e.installed:reset?File.ReadAllBytes(Path.Combine(x.root,"LightingTweaks.ini")).SequenceEqual(Engine.Bytes("LightingTweaks.ini")):mode=="select"?e.selected:e.key==(mode=="eight"?56:36);Status(done?t[24]:t[21]+" · "+label,done);
+ await Task.Run(()=>{if(rs)x.Setup();else if(tex)x.Textures();else if(reset)x.ResetPreset();else if(removePreset)x.RemovePreset();else x.Set(mode=="select"?0:mode=="eight"?56:36);});
+ Scan();bool done=rs?e.rs!=x.rs:tex?x.managed?!e.managed:e.installed:reset?File.ReadAllBytes(Path.Combine(x.root,"LightingTweaks.ini")).SequenceEqual(Engine.Bytes("LightingTweaks.ini")):mode=="select"?removePreset?e.preset==PresetKind.Missing:e.preset!=PresetKind.Missing:e.key==(mode=="eight"?56:36);Status(done?t[24]:t[21]+" · "+label,done);
  }catch(Exception err){Scan();Status(err.Message,false);MessageBox.Show(w,err.Message,w.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
  finally{busy=false;path.IsEnabled=B("browse").IsEnabled=!locked;B("lang").IsEnabled=true;string msg=L("status").Text;object tip=L("status").ToolTip;bool good=statusOk;Render();if(timer.IsEnabled)Disable();L("status").Text=msg;L("status").ToolTip=tip;statusOk=good;Mark(L("dot"),good);}}
  [STAThread]static void Main(string[] args){try{if(args.Length>0&&args[0]=="--test-ui"){TestV11();return;}if(args.Length>0&&args[0]=="--test-resources"){Tests.Resources();return;}if(args.Length>0&&args[0]=="--test-language"){TestLanguage();return;}var app=new App();app.Build();if(args.Length>0&&args[0]=="--test"){app.Test();return;}new Application().Run(app.w);}catch(Exception ex){if(args.Length>0){File.WriteAllText("error.txt",ex.ToString());Environment.ExitCode=1;}else MessageBox.Show(ex.Message);}}
@@ -198,7 +200,7 @@ class App {
  bool detectedHenriko=app.e.hen;
  foreach(var language in app.strings){
  if(language.Length!=42)throw new Exception("Translation fields: "+language[0]);app.t=language;app.Render();
- if((string)((ToolTip)app.B("reset").ToolTip).Content!=language[33]||app.L("tested").Text!=language[34]||!app.L("tested").Text.Contains("v1.2.0")||app.henrikoSubtitle.Text!=language[38]||(string)app.henrikoPatreon.ToolTip!=language[40]||(string)app.henrikoWebsite.ToolTip!=language[41])throw new Exception("New translations: "+language[0]);
+ if((string)((ToolTip)app.B("reset").ToolTip).Content!=language[33]||app.L("tested").Text!=language[34]||!app.L("tested").Text.Contains("v1.2.0")||app.henrikoSubtitle.Text!=language[38]||(string)((ToolTip)app.henrikoPatreon.ToolTip).Content!=language[40]||(string)((ToolTip)app.henrikoWebsite.ToolTip).Content!=language[41])throw new Exception("New translations: "+language[0]);
  app.e.hen=false;app.Render();if(app.checks[1].Text!="−"||BadgeColor(app.checks[1])!=((SolidColorBrush)C("#A46B17")).Color||app.states[1].Text!=language[39])throw new Exception("Optional Henriko state: "+language[0]);
  app.e.hen=true;app.Render();if(app.checks[1].Text!="✓"||BadgeColor(app.checks[1])!=((SolidColorBrush)C("#32762C")).Color||app.states[1].Text!=language[5])throw new Exception("Detected Henriko state: "+language[0]);}
  app.e.hen=detectedHenriko;app.t=app.strings[1];app.Render();
@@ -206,10 +208,21 @@ class App {
  File.Copy(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Project Kafei","Project Kafei.exe"),Path.Combine(game,"Project Kafei.exe"));
  app.path.Text=game;Pump(500);
  if(!app.B("reset").IsEnabled||app.locked)throw new Exception("Reset availability without ReShade");
- string preset=Path.Combine(game,"LightingTweaks.ini");byte[] custom=System.Text.Encoding.UTF8.GetBytes("damaged custom preset");File.WriteAllBytes(preset,custom);
+ string preset=Path.Combine(game,"LightingTweaks.ini");byte[] custom=System.Text.Encoding.UTF8.GetBytes("damaged custom preset");
+ if(!app.B("select").IsEnabled||(string)app.B("select").Content!="Install")throw new Exception("Missing preset must offer installation");
+ app.B("select").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));for(int i=0;i<200&&app.busy;i++)Pump(25);
+ if(app.busy||!File.ReadAllBytes(preset).SequenceEqual(Engine.Bytes("LightingTweaks.ini"))||(string)app.B("select").Content!="Remove")throw new Exception("Preset installation button");
+ foreach(string config in app.e.ini)if(Engine.Get(config,"GENERAL","PresetPath")!=preset)throw new Exception("Installed preset must be selected");
+ File.WriteAllBytes(preset,custom);File.AppendAllText(app.e.ini[0],"[STYLE]\r\nTheme=4\r\n");
+ File.WriteAllText(app.e.ini[1],"[GENERAL]\r\nPresetPath=other.ini\r\n[STYLE]\r\nTheme=5\r\n");byte[] otherConfig=File.ReadAllBytes(app.e.ini[1]);app.Scan();
+ app.B("select").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));for(int i=0;i<200&&app.busy;i++)Pump(25);
+ if(app.busy||File.Exists(preset)||(string)app.B("select").Content!="Install"||Engine.Get(app.e.ini[0],"GENERAL","PresetPath")!=""||Engine.Get(app.e.ini[0],"STYLE","Theme")!="4"||!File.ReadAllBytes(app.e.ini[1]).SequenceEqual(otherConfig))throw new Exception("Preset removal must retain unrelated configuration");
+ string removed=Directory.GetDirectories(app.e.store,"preset-remove-*").Single();var removalRows=File.ReadAllLines(Path.Combine(removed,"manifest.txt"));int removedIndex=Array.FindIndex(removalRows,row=>row.Split('|')[0]==preset);
+ if(removedIndex<0||!File.ReadAllBytes(Path.Combine(removed,removedIndex+".bak")).SequenceEqual(custom))throw new Exception("Modified preset must be backed up before removal");
+ foreach(string config in app.e.ini)File.Delete(config);app.Scan();File.WriteAllBytes(preset,custom);
  app.B("reset").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));for(int i=0;i<200&&app.busy;i++)Pump(25);
  if(app.busy||!File.ReadAllBytes(preset).SequenceEqual(Engine.Bytes("LightingTweaks.ini")))throw new Exception("Reset button did not replace damaged preset");
- string backup=Directory.GetFiles(Path.Combine(game,".MM3D-backups"),"0.bak",SearchOption.AllDirectories).Single();
+ string backup=Directory.GetDirectories(Path.Combine(game,".MM3D-backups"),"preset-reset-*").SelectMany(job=>Directory.GetFiles(job,"0.bak")).Single();
  if(!File.ReadAllBytes(backup).SequenceEqual(custom)||File.Exists(Path.Combine(game,"ReShade.ini")))throw new Exception("Reset backup or unrelated configuration");
  File.Delete(preset);app.B("reset").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));for(int i=0;i<200&&app.busy;i++)Pump(25);
  if(app.busy||!File.ReadAllBytes(preset).SequenceEqual(Engine.Bytes("LightingTweaks.ini")))throw new Exception("Reset button did not recreate missing preset");
@@ -227,8 +240,10 @@ class App {
  app.Scan();if(!Object.ReferenceEquals(verified,app.e)||!app.e.valid||!app.e.hen||!app.timer.IsEnabled||app.B("reset").IsEnabled)throw new Exception("Busy file must retain verified snapshot and schedule retry");}
  PumpUntil(()=>!app.timer.IsEnabled);if(app.timer.IsEnabled||!app.e.valid||!app.e.hen||!app.B("reset").IsEnabled)throw new Exception("Automatic detection retry must recover");
  if(((SolidColorBrush)app.B("reset").Background).Color!=((SolidColorBrush)C("#F5B343")).Color||app.B("reset").Foreground!=Brushes.Black)throw new Exception("Rebuild button palette");
- var tip=(ToolTip)app.B("reset").ToolTip;tip.PlacementTarget=app.B("reset");tip.IsOpen=true;PumpUntil(()=>tip.HasAnimatedProperties);
- if(!tip.HasAnimatedProperties)throw new Exception("Preset tooltip fade");PumpUntil(()=>tip.Opacity>=0.99);tip.IsOpen=false;
+ foreach(var control in new FrameworkElement[]{app.B("reset"),app.henrikoPatreon,app.henrikoWebsite,app.L("presetOk"),app.L("status")}){
+ var tip=control.ToolTip as ToolTip;if(tip==null||tip.Style!=(Style)app.w.FindResource("AppTooltip"))throw new Exception("Consistent dark tooltip style");
+ tip.PlacementTarget=control;tip.IsOpen=true;PumpUntil(()=>tip.HasAnimatedProperties);
+ if(!tip.HasAnimatedProperties)throw new Exception("Tooltip fade");PumpUntil(()=>tip.Opacity>=0.99);tip.IsOpen=false;}
  app.path.Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Project Kafei");Pump(500);app.w.UpdateLayout();Capture(app.w,"v1.3-preview.png");
  app.t=app.strings[0];app.Render();app.w.UpdateLayout();Capture(app.w,"v1.3-es-preview.png");app.t=app.strings[1];app.Render();
  detectedHenriko=app.e.hen;app.e.hen=false;app.Render();app.w.UpdateLayout();Capture(app.w,"v1.3-optional.png");app.e.hen=detectedHenriko;app.Render();

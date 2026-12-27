@@ -1,4 +1,4 @@
-MM3D OG-Shader v1.3 | Project Kafei | Windows x64
+MM3D OG-Shader v1.4 | Project Kafei | Windows x64
 Mod de restauración de sombras para The Legend of Zelda: Majora's Mask 3D.
 Texturas y preset: Soska Koyama. Herramienta: deathsmurf.
 ReShade 6.9.1 Addon incluido.
@@ -8,7 +8,7 @@ ESPAÑOL
 2. Abre el ejecutable de MM3D OG-Shader. Pulsa Examinar y elige Project Kafei.exe.
 3. Pulsa Colocar para instalar las texturas. Quitar restaura los archivos sustituidos.
 4. Si necesitas ReShade, pulsa Instalar y elige Vulkan, SweetFX, qUINT y prod80.
-5. Pulsa Seleccionar junto a LightingTweaks.ini. Elige 8 o Home para abrir ReShade en el juego.
+5. Pulsa Instalar junto a LightingTweaks.ini para instalarlo y activarlo. Quitar lo retira con copia de seguridad. Elige 8 o Home para abrir ReShade en el juego.
 6. Para reconstruir el preset original, pulsa el botón amarillo ↻ (Reconstruir preset).
 Indicador del preset: verde = original; naranja = modificado; rojo = no existe.
 Las texturas de Henriko son opcionales. Los iconos de su fila abren su Patreon (izquierda) y su web de texturas (derecha).
@@ -20,7 +20,7 @@ ENGLISH
 2. Open the MM3D OG-Shader executable. Click Browse and select Project Kafei.exe.
 3. Click Apply to install the textures. Remove restores replaced files.
 4. If you need ReShade, click Install and choose Vulkan, SweetFX, qUINT and prod80.
-5. Click Select for LightingTweaks.ini. Choose 8 or Home to open ReShade in-game.
+5. Click Install for LightingTweaks.ini to install and activate it. Remove backs it up and removes it. Choose 8 or Home to open ReShade in-game.
 6. To restore the original preset, click the yellow ↻ button (Rebuild preset).
 Preset indicator: green = original; orange = modified; red = missing.
 Henriko textures are optional. The row icons open the creator's Patreon (left) and texture-pack website (right).
@@ -32,7 +32,7 @@ PORTUGUÊS
 2. Abra o executável MM3D OG-Shader. Clique em Procurar e selecione Project Kafei.exe.
 3. Clique em Aplicar para instalar as texturas. Remover restaura os arquivos substituídos.
 4. Se precisar do ReShade, clique em Instalar e escolha Vulkan, SweetFX, qUINT e prod80.
-5. Clique em Selecionar ao lado de LightingTweaks.ini. Escolha 8 ou Home para abrir o ReShade no jogo.
+5. Clique em Instalar ao lado de LightingTweaks.ini para instalar e ativar o preset. Remover guarda uma cópia de segurança e remove o arquivo. Escolha 8 ou Home para abrir o ReShade no jogo.
 6. Para restaurar o preset original, clique no botão amarelo ↻ (Reconstruir predefinição).
 Indicador do preset: verde = original; laranja = modificado; vermelho = ausente.
 As texturas de Henriko são opcionais. Os ícones abrem o Patreon (esquerda) e o site de texturas (direita) do autor.

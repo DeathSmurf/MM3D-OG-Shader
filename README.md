@@ -16,9 +16,11 @@ Download the ZIP from the [latest release](https://github.com/DeathSmurf/MM3D-OG
 
 - Texture installation and removal with backups.
 - ReShade and `LightingTweaks.ini` preset configuration.
+- Install/remove button for `LightingTweaks.ini`, with backups and preservation of unrelated ReShade settings.
 - Henriko textures are optional. Their row includes the “Optional textures” subtitle and links to the creator's Patreon and texture-pack website.
 - Missing Henriko textures are marked with an orange minus and “Optional”; detected textures keep the green check.
 - Yellow rebuild button with a black symbol, a press animation, and a fading “Rebuild preset” tooltip. The replaced preset is backed up.
+- Consistent dark tooltips with an amber border and a smooth fade-in throughout the interface.
 - Interface in 12 languages, with your preference saved between sessions.
 - Installation controls lock only while a ROM is running; the launcher can remain open. Closing the ROM unlocks the installer automatically.
 - Smooth blur and fade transitions, with the language selector still available during the lock.
