@@ -51,9 +51,11 @@ The `LightingTweaks.ini` indicator reflects the file itself, independently of it
 
 64-bit Windows and .NET Framework 4.8 with WPF. Building requires PowerShell 5.1 or later. Using the tool requires an installation of Project Kafei and the game, neither of which is included.
 
-## Version 2.1: memory
+## Versions 2.1 and 2.1.1: memory and lookups
 
 INI lookups use bounded buffers, theme brushes are reused and completed color animations are detached. Texture installation loads one resource at a time and file checksums use streams. Large INI edits, backups and restores also use bounded buffers and preserve unrelated settings.
+
+The 2.1.1 hotfix avoids scanning millions of unrelated profile entries on every lookup while preserving use with the launcher open. See the [hotfix details](docs/hotfix-2.1.1.md).
 
 See the [performance report](docs/performance.md) for measurements and scope. Include memory regression checks with `./test.ps1 -Integration -Memory`.
 

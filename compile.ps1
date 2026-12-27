@@ -46,7 +46,7 @@ $arguments = @(
     "/r:$(Join-Path $framework 'WPF\PresentationFramework.dll')",
     "/r:$(Join-Path $framework 'WPF\PresentationCore.dll')"
 )
-$sources = @('App.cs', 'Engine.cs', 'IniEditor.cs', 'GameActivity.cs', 'Theme.cs', 'ThemeIcon.cs', 'Tests.cs', 'MemoryTests.cs', 'ConfigurationTests.cs', 'EditingTests.cs', 'AssemblyInfo.cs') | ForEach-Object { Join-Path $PSScriptRoot $_ }
+$sources = @('App.cs', 'Engine.cs', 'IniEditor.cs', 'IniLookup.cs', 'GameActivity.cs', 'Theme.cs', 'ThemeIcon.cs', 'Tests.cs', 'MemoryTests.cs', 'ConfigurationTests.cs', 'EditingTests.cs', 'AssemblyInfo.cs') | ForEach-Object { Join-Path $PSScriptRoot $_ }
 & $compiler @arguments @sources
 if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
 Write-Host "Build completed: $executable"

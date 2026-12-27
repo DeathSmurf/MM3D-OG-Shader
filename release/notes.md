@@ -1,23 +1,14 @@
-MM3D OG-Shader v2.1 for Project Kafei.
+MM3D OG-Shader v2.1.1.
 
-## Improvements
+## Fix
 
-- Greatly reduced memory use when reading large Qt configuration files, including enormous UI-state lines.
-- INI editing, backups and restoration now use bounded buffers and temporary files instead of loading entire configurations into RAM. Unrelated bytes and user settings are preserved.
-- Theme brushes are reused and completed color animations are released, preserving the existing design and smooth transitions.
-- Texture installation streams resources and existing-file checksums use streams.
-- Failed transactions roll back committed changes where safe; concurrent user edits and corrupted backups are checked before restoration.
+- Fixed slow configuration lookups when an INI contains millions of short profile and directory entries. Section headers are located in byte blocks, and section offsets are reused until the file changes.
+- Configuration values are read fresh; cached offsets are invalidated when file size or modification time changes.
+- The installer remains usable while the Project Kafei launcher is open. Existing ROM-only blocking, visual design and animations are preserved.
 
 ## Validation
 
-- Local UI measurements: about 89–93 MiB of working set, compared with roughly 1 GiB in the v2.0 baseline on the same installation.
-- Editing and restoring a synthetic 512 MiB INI: 1.29 MiB increase in sampled private memory and 6.77 MiB peak sampled managed memory in the engine-only test, without opening the UI.
-- Passed regression tests for 220 theme switches, 12 languages, installation and restoration of 710 textures, large configurations, partial failures and preservation of user changes.
+- A lookup against the affected 878,263,837-byte configuration took 5,382 ms in v2.1 and 358 ms on the first corrected lookup. One hundred subsequent corrected lookups took 28 ms in total on the same machine.
+- Added tests for 2,097,152 short profile lines, repeated lookups, file changes, headers crossing block boundaries and UTF-16 compatibility.
 
-These are local measurements; memory use varies by system and workload.
-
-## Download
-
-Download **MM3D.OG-Shader.v2.1.zip**, extract it, and follow **Leeme-Readme.txt**. Windows x64 and .NET Framework 4.8 are required. SHA-256 checksums are included with the release assets.
-
-Original project code is MIT-licensed. Third-party resources retain their own licenses and credits.
+These timings are local configuration-lookup measurements, not Project Kafei or ROM startup benchmarks.

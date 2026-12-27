@@ -46,26 +46,7 @@ class Engine {
  var buffer=new char[8192];string tail="";int count;
  while((count=reader.Read(buffer,0,buffer.Length))!=0){string block=tail+new string(buffer,0,count);if(block.IndexOf(text,StringComparison.Ordinal)>=0)return true;tail=block.Substring(Math.Max(0,block.Length-text.Length+1));}
  return false;}}
- // Configuration files can contain hundreds of MB of Qt UI state on a single line.
- // Bound line storage as well as the read buffer; unrelated values are never materialized.
- static IEnumerable<string> ConfigLines(string file){
- using(var stream=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))
- using(var reader=new StreamReader(stream,Encoding.UTF8,true)){
- var buffer=new char[8192];var line=new StringBuilder();bool oversized=false;int count;
- while((count=reader.Read(buffer,0,buffer.Length))>0){
- for(int i=0;i<count;i++){char c=buffer[i];
- if(c=='\n'){if(!oversized)yield return line.ToString().TrimEnd('\r');line.Clear();oversized=false;}
- else if(!oversized){if(line.Length<16384)line.Append(c);else{line.Clear();oversized=true;}}
- }}
- if(!oversized&&line.Length>0)yield return line.ToString().TrimEnd('\r');}}
- public static string Get(string f,string group,string name){
- if(!File.Exists(f))return "";bool inside=false;
- foreach(string line in ConfigLines(f)){
- if(line.StartsWith("[",StringComparison.Ordinal)){
- if(inside)return "";inside=line.StartsWith("["+group+"]",StringComparison.OrdinalIgnoreCase);continue;}
- if(!inside)continue;int equals=line.IndexOf('=');
- if(equals>=0&&String.Equals(line.Substring(0,equals).TrimEnd(' ','\t'),name,StringComparison.OrdinalIgnoreCase))return line.Substring(equals+1).Trim().Trim('"');
- }return "";}
+ public static string Get(string f,string group,string name){return IniLookup.Get(f,group,name);}
  public Engine(string path){
  if(String.IsNullOrWhiteSpace(path))return;
  path=P.GetFullPath(path.Trim().Trim('"'));root=File.Exists(path)?P.GetDirectoryName(path):path;exe=P.Combine(root,"Project Kafei.exe");

@@ -4,7 +4,7 @@
 
 En el equipo de desarrollo, `qt-config.ini` ocupa 435.036.530 bytes (unos 415 MiB). La versión 2.0 llama a `Read` desde cada consulta `Get`, creando cadenas con el archivo completo para buscar valores pequeños. Una sola cadena UTF-16 de ese tamaño requiere aproximadamente 830 MiB. Las consultas repetidas generan picos adicionales. El archivo del usuario no se ha modificado.
 
-La nueva consulta usa bloques de 8.192 caracteres y conserva hasta 16.384 caracteres por línea. Descarta las líneas más largas, que contienen estado de Qt ajeno a las claves cortas que consulta esta herramienta. Conserva la búsqueda por sección, la primera coincidencia, BOM y lectura compartida. Esta ruta es para consultar claves cortas; no sirve para recuperar valores de más de 16.384 caracteres.
+La 2.1 limitó la memoria de las consultas a bloques pequeños. El diagnóstico posterior descubrió que el archivo real contenía millones de entradas cortas duplicadas, no una línea gigante de estado de Qt. El hotfix 2.1.1 localiza las secciones por bloques de bytes y reutiliza sus posiciones mientras el archivo no cambie, evitando recorrer y materializar millones de líneas en cada consulta. Dentro de la sección conserva el límite de 16.384 caracteres por línea. Conserva la búsqueda por sección, la primera coincidencia, BOM y lectura compartida. Esta ruta es para consultar claves cortas; no sirve para recuperar valores de más de 16.384 caracteres.
 
 ## Otros cambios
 
