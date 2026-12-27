@@ -21,7 +21,7 @@ Descarga el ZIP de la [última versión](https://github.com/DeathSmurf/MM3D-OG-S
 - Si no están presentes, se muestra un círculo naranja con un signo menos y «Opcional»; si se detectan, conservan la verificación verde.
 - Botón amarillo de reconstrucción con símbolo negro, animación de presión y texto emergente suave «Reconstruir preset». Guarda una copia del preset sustituido.
 - Textos emergentes oscuros, con borde amarillo y aparición suave, en toda la interfaz.
-- Interfaz en 12 idiomas con la preferencia guardada entre sesiones.
+- Interfaz en 12 idiomas con transiciones suaves y la preferencia guardada entre sesiones.
 - Bloqueo de operaciones solo mientras se ejecuta una ROM; el launcher puede permanecer abierto. Al cerrar la ROM, el instalador se desbloquea automáticamente.
 - Transiciones suaves de desenfoque y opacidad, con el selector de idioma disponible durante el bloqueo.
 - Los círculos de verificación quedan grises y vacíos durante el bloqueo por la ROM y recuperan sus símbolos y colores al desbloquearse.

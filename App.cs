@@ -14,7 +14,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 
 class App {
- ContextMenu menu;Window w;Engine e;bool busy,locked,statusOk;
+ ContextMenu menu;Window w;Engine e;bool busy,locked,languageChanging;int languageRevision;
  public const string HenrikoPatreonUrl="https://www.patreon.com/cw/henrikomagnifico";
  public const string HenrikoWebsiteUrl="https://www.henrikomagnifico.com/texture-packs";
  TextBlock henrikoSubtitle;Button henrikoPatreon,henrikoWebsite;
@@ -28,9 +28,26 @@ class App {
  try{if(File.Exists(languageFile)){string saved=File.ReadAllText(languageFile).Trim();t=strings.FirstOrDefault(l=>l[0]==saved)??strings[0];}}
  catch(IOException ex){Debug.WriteLine(ex);}catch(UnauthorizedAccessException ex){Debug.WriteLine(ex);}}
  void SelectLanguage(string[] language){
- t=language;Render();
- try{Directory.CreateDirectory(Path.GetDirectoryName(languageFile));File.WriteAllText(languageFile,t[0]);}
- catch(IOException ex){Debug.WriteLine(ex);}catch(UnauthorizedAccessException ex){Debug.WriteLine(ex);}}
+ try{Directory.CreateDirectory(Path.GetDirectoryName(languageFile));File.WriteAllText(languageFile,language[0]);}
+ catch(IOException ex){Debug.WriteLine(ex);}catch(UnauthorizedAccessException ex){Debug.WriteLine(ex);}
+ if(!languageChanging&&t==language)return;
+ int revision=++languageRevision;
+ if(!w.IsLoaded){t=language;Render();return;}
+ languageChanging=true;var targets=LanguageElements().ToArray();
+ for(int i=0;i<targets.Length;i++){
+ var fade=new DoubleAnimation(targets[i].Opacity,0,TimeSpan.FromMilliseconds(140)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseInOut}};
+ if(i==0)fade.Completed+=delegate{
+ if(revision!=languageRevision)return;t=language;Render();
+ for(int j=0;j<targets.Length;j++){
+ var appear=new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(220)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseInOut}};
+ if(j==0)appear.Completed+=delegate{if(revision!=languageRevision)return;foreach(var target in targets)target.BeginAnimation(UIElement.OpacityProperty,null);languageChanging=false;};
+ targets[j].BeginAnimation(UIElement.OpacityProperty,appear);}};
+ targets[i].BeginAnimation(UIElement.OpacityProperty,fade);}}
+ System.Collections.Generic.IEnumerable<UIElement> LanguageElements(){
+ foreach(string name in new[]{"languageName","title","settings","presetLabel","keyLabel","tested","operation","status","lockTitle","lockText"})yield return L(name);
+ foreach(var label in names.Concat(states).Concat(new[]{henrikoSubtitle}))yield return label;
+ foreach(var button in new[]{B("browse"),B("select"),actions[0],actions[2]}){
+ button.ApplyTemplate();var caption=button.Template.FindName("buttonCaption",button) as UIElement;if(caption!=null)yield return caption;}}
  readonly DispatcherTimer watch=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(500)};
  bool Blocked(){
  if(!gameRunning())return false;
@@ -51,7 +68,7 @@ class App {
  var blur=body.Effect as BlurEffect;if(blur!=null){var animation=Fade(blur.Radius,0);animation.Completed+=delegate{if(!locked)body.Effect=null;};blur.BeginAnimation(BlurEffect.RadiusProperty,animation);}
  var screen=(FrameworkElement)w.FindName("lockScreen");screen.IsHitTestVisible=false;
  var fade=Fade(screen.Opacity,0);fade.Completed+=delegate{if(!locked)screen.Visibility=Visibility.Collapsed;};screen.BeginAnimation(UIElement.OpacityProperty,fade);
- path.IsEnabled=B("browse").IsEnabled=!busy;if(!busy){Disable();Status(t[17],true);timer.Stop();timer.Interval=TimeSpan.FromMilliseconds(650);timer.Start();}}
+ path.IsEnabled=B("browse").IsEnabled=!busy;if(!busy){Disable();OperationInfo(t[17]);timer.Stop();timer.Interval=TimeSpan.FromMilliseconds(650);timer.Start();}}
  string[][] strings=Engine.Str("languages.txt").Trim().Split('\n').Select(l=>l.Trim().Split('|')).ToArray();
  string[] t;
  TextBlock[] names=new TextBlock[3],states=new TextBlock[3],checks=new TextBlock[3]; Button[] actions=new Button[3];
@@ -63,7 +80,10 @@ class App {
  System.Collections.Generic.IEnumerable<TextBlock> Indicators(){return checks.Concat(new[]{L("valid"),L("presetOk"),L("dot")});}
  void RenderIndicators(){
  Mark(L("valid"),e.valid);Mark(L("presetOk"),e.preset!=PresetKind.Missing,e.preset==PresetKind.Modified);
- var values=new[]{e.rs,e.hen,e.installed};for(int i=0;i<3;i++)Mark(checks[i],values[i],false,i==1&&!values[i]);Mark(L("dot"),statusOk);}
+ var values=new[]{e.rs,e.hen,e.installed};for(int i=0;i<3;i++)Mark(checks[i],values[i],false,i==1&&!values[i]);RenderReadiness();}
+ void RenderReadiness(){
+ bool ready=e.valid&&e.rs&&e.installed&&e.selected&&e.preset!=PresetKind.Missing;
+ Mark(L("dot"),ready,false,!ready);L("status").Text=t[ready?15:16];L("status").ToolTip=HelpTip(L("status").Text);}
  static void Accent(Button b,bool on){b.Background=C(on?"#F5B343":"#36373B");b.BorderBrush=C(on?"#FFD77F":"#78797C");b.Foreground=on?Brushes.Black:Brushes.White;b.FontWeight=FontWeights.SemiBold;}
  static TextBlock Label(DockPanel p,double width){var b=new TextBlock{VerticalAlignment=VerticalAlignment.Center};var view=new Viewbox{Width=width,Height=33,StretchDirection=StretchDirection.DownOnly,Child=b,HorizontalAlignment=HorizontalAlignment.Left};p.Children.Add(view);return b;}
  ToolTip HelpTip(string content){
@@ -105,16 +125,16 @@ class App {
  timer.Tick+=delegate{timer.Stop();Scan();};path.TextChanged+=delegate{timer.Stop();timer.Interval=TimeSpan.FromMilliseconds(380);Disable();timer.Start();};
  w.Activated+=delegate{if(!busy&&w.IsLoaded&&!timer.IsEnabled)Scan();};
  w.Width=Math.Min(810,SystemParameters.WorkArea.Width);w.Height=Math.Min(606,SystemParameters.WorkArea.Height);
- watch.Tick+=delegate{Watch();};w.Closed+=delegate{watch.Stop();timer.Stop();};
+ watch.Tick+=delegate{Watch();};w.Closed+=delegate{watch.Stop();timer.Stop();languageRevision++;};
  if(Blocked()){e=new Engine("");Render();}
  else Scan();watch.Start();}
  void Disable(){foreach(var b in new[]{actions[0],actions[2],B("eight"),B("home"),B("select"),B("reset")})b.IsEnabled=false;}
  void Progress(int n){L("percent").Text=n+"%";((Border)w.FindName("fill")).Width=7.62*n;}
- void Status(string s,bool ok){statusOk=ok;Mark(L("dot"),ok);L("status").Text=s;L("status").ToolTip=HelpTip(s);}
+ void OperationInfo(string text){L("operation").Text=text;L("operation").ToolTip=HelpTip(text);}
  void Scan(){if(Blocked())return;try{e=new Engine(path.Text);Render();}catch(Exception ex){
  int code=ex.HResult&0xFFFF;bool sharing=ex is IOException&&(code==32||code==33||code==2||code==3);
  if(e==null||!e.Matches(path.Text))e=new Engine("");
- Render();Disable();Status(sharing?t[17]:ex.Message,false);L("status").ToolTip=HelpTip(ex.Message);
+ Render();Disable();OperationInfo(sharing?t[17]:ex.Message);L("operation").ToolTip=HelpTip(ex.Message);
  if(sharing){timer.Stop();timer.Interval=TimeSpan.FromMilliseconds(700);timer.Start();}}}
  void Render(){
  L("lockTitle").Text=t[31];L("lockText").Text=t[32];
@@ -126,7 +146,7 @@ class App {
  actions[0].IsEnabled=B("reset").IsEnabled=B("select").IsEnabled=ok;actions[2].IsEnabled=ok&&e.id!=null&&!e.external;
  B("eight").IsEnabled=B("home").IsEnabled=ok&&e.rs;
  Accent(B("eight"),e.key==56);Accent(B("home"),e.key==36);
- L("operation").Text=ok?t[14]:t[17];Progress(ok?100:0);Status(!ok?t[16]:e.id==null?t[23]:t[15],ok&&e.id!=null);RenderIndicators();if(busy||timer.IsEnabled)Disable();}
+ OperationInfo(ok?t[14]:t[17]);Progress(ok?100:0);RenderIndicators();if(busy||timer.IsEnabled)Disable();}
  async void Run(string mode){
  if(busy||locked||timer.IsEnabled||Blocked())return;busy=true;Disable();path.IsEnabled=B("browse").IsEnabled=B("lang").IsEnabled=false;
  try{
@@ -134,13 +154,13 @@ class App {
  var x=new Engine(path.Text);if(!x.valid||x.rs!=e.rs||x.id!=e.id||x.managed!=e.managed||x.external!=e.external||mode=="select"&&x.preset!=e.preset){Scan();return;}
  bool rs=mode=="rs",tex=mode=="tex",reset=mode=="reset",removePreset=mode=="select"&&x.preset!=PresetKind.Missing;var label=rs||tex?(rs?t[x.rs?9:8]:t[x.managed?30:29])+" · "+(rs?"ReShade":t[28]):reset?t[33]+" · LightingTweaks.ini":mode=="select"?t[removePreset?30:8]+" · LightingTweaks.ini":"KeyOverlay • "+(mode=="eight"?"8":"Home");
  if((rs||tex)&&MessageBox.Show(w,label+"\n"+(rs?t[20]+"\n"+x.exe+"\n"+(x.rs?"":t[27]+"\n"):"")+t[22]+" → "+x.store+"\n\n"+t[25],w.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
- if(Blocked())return;L("operation").Text=label;Status(t[17],true);Progress(0);
+ if(Blocked())return;OperationInfo(label);Progress(0);
  int last=-1;x.progress=(a,b)=>{int v=a*99/b;if(v!=last){last=v;w.Dispatcher.Invoke(()=>Progress(v));}};
  if(rs)L("percent").Text="Vulkan";
  await Task.Run(()=>{if(rs)x.Setup();else if(tex)x.Textures();else if(reset)x.ResetPreset();else if(removePreset)x.RemovePreset();else x.Set(mode=="select"?0:mode=="eight"?56:36);});
- Scan();bool done=rs?e.rs!=x.rs:tex?x.managed?!e.managed:e.installed:reset?File.ReadAllBytes(Path.Combine(x.root,"LightingTweaks.ini")).SequenceEqual(Engine.Bytes("LightingTweaks.ini")):mode=="select"?removePreset?e.preset==PresetKind.Missing:e.preset!=PresetKind.Missing:e.key==(mode=="eight"?56:36);Status(done?t[24]:t[21]+" · "+label,done);
- }catch(Exception err){Scan();Status(err.Message,false);MessageBox.Show(w,err.Message,w.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
- finally{busy=false;path.IsEnabled=B("browse").IsEnabled=!locked;B("lang").IsEnabled=true;string msg=L("status").Text;object tip=L("status").ToolTip;bool good=statusOk;Render();if(timer.IsEnabled)Disable();L("status").Text=msg;L("status").ToolTip=tip;statusOk=good;Mark(L("dot"),good);}}
+ Scan();bool done=rs?e.rs!=x.rs:tex?x.managed?!e.managed:e.installed:reset?File.ReadAllBytes(Path.Combine(x.root,"LightingTweaks.ini")).SequenceEqual(Engine.Bytes("LightingTweaks.ini")):mode=="select"?removePreset?e.preset==PresetKind.Missing:e.preset!=PresetKind.Missing:e.key==(mode=="eight"?56:36);OperationInfo(done?t[24]:t[21]+" · "+label);
+ }catch(Exception err){Scan();OperationInfo(err.Message);MessageBox.Show(w,err.Message,w.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
+ finally{busy=false;path.IsEnabled=B("browse").IsEnabled=!locked;B("lang").IsEnabled=true;string msg=L("operation").Text;object tip=L("operation").ToolTip;Render();if(timer.IsEnabled)Disable();L("operation").Text=msg;L("operation").ToolTip=tip;}}
  [STAThread]static void Main(string[] args){try{if(args.Length>0&&args[0]=="--test-ui"){TestV11();return;}if(args.Length>0&&args[0]=="--test-resources"){Tests.Resources();return;}if(args.Length>0&&args[0]=="--test-language"){TestLanguage();return;}var app=new App();app.Build();if(args.Length>0&&args[0]=="--test"){app.Test();return;}new Application().Run(app.w);}catch(Exception ex){if(args.Length>0){File.WriteAllText("error.txt",ex.ToString());Environment.ExitCode=1;}else MessageBox.Show(ex.Message);}}
  static void TestLanguage(){
  var folder=Path.Combine(Path.GetTempPath(),"MM3D-language-test-"+Guid.NewGuid().ToString("N"));
@@ -153,18 +173,27 @@ class App {
  app.B("lang").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
  if(!app.B("lang").IsEnabled||!app.menu.IsOpen)throw new Exception("Locked language selector");
  item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));app.menu.IsOpen=false;
+ PumpUntil(()=>!app.languageChanging);
+ if(app.languageChanging)throw new Exception("Language transition did not finish");
  if(app.L("languageName").Text!=(string)item.Header||app.L("lockTitle").Text!=app.t[31]||app.L("lockText").Text!=app.t[32])throw new Exception("Locked translation");
  if(!app.locked||((FrameworkElement)app.w.FindName("workspace")).IsEnabled||((FrameworkElement)app.w.FindName("lockScreen")).Visibility!=Visibility.Visible)throw new Exception("Installer lock");CheckNeutral(app);
  reopened=new App(file,()=>true);reopened.Build();
  if(reopened.t[0]!=(string)item.Header)throw new Exception("Language persistence");
  reopened.w.Close();reopened=null;
  }
+ string previousTitle=app.L("title").Text;app.SelectLanguage(app.strings[1]);
+ if(!app.languageChanging||app.L("title").Text!=previousTitle||File.ReadAllText(file)!=app.strings[1][0])throw new Exception("Language must persist immediately and change its text only after fading out");
+ Pump(60);if(app.L("languageName").Opacity<=0||app.L("languageName").Opacity>=1||app.L("title").Text!=previousTitle)throw new Exception("Language change must fade smoothly before replacing text");
+ app.SelectLanguage(app.strings[2]);PumpUntil(()=>app.t==app.strings[2]);
+ if(!app.languageChanging)throw new Exception("New language must fade in");
+ app.SelectLanguage(app.strings[3]);app.SelectLanguage(app.strings[4]);PumpUntil(()=>!app.languageChanging);
+ if(app.languageChanging||app.t!=app.strings[4]||app.L("languageName").Text!=app.strings[4][0]||File.ReadAllText(file)!=app.strings[4][0]||app.LanguageElements().Any(target=>Math.Abs(target.Opacity-1)>.001))throw new Exception("Rapid language changes must settle on the last selection");CheckNeutral(app);
  File.WriteAllText(file,"unknown language");app.LoadLanguage();if(app.t!=app.strings[0])throw new Exception("Invalid language fallback");
  File.WriteAllText(file,"");app.LoadLanguage();if(app.t!=app.strings[0])throw new Exception("Empty language fallback");
  // A settings path that is a file must not prevent changing the UI language.
  File.Delete(file);Directory.Delete(Path.GetDirectoryName(file));File.WriteAllText(Path.GetDirectoryName(file),"blocked");
- app.SelectLanguage(app.strings[1]);if(app.L("languageName").Text!=app.strings[1][0])throw new Exception("Unwritable settings");
- File.WriteAllText("language-test.txt","Language selector and lock translations: 12/12 OK\r\nLanguage restored by new instances: 12/12 OK\r\nMissing, invalid, empty and unwritable settings: OK\r\nInstaller remains locked: OK\r\n");
+ app.SelectLanguage(app.strings[1]);PumpUntil(()=>!app.languageChanging);if(app.L("languageName").Text!=app.strings[1][0])throw new Exception("Unwritable settings");
+ File.WriteAllText("language-test.txt","Language selector and lock translations: 12/12 OK\r\nLanguage restored by new instances: 12/12 OK\r\nMissing, invalid, empty and unwritable settings: OK\r\nSmooth language fade-out/fade-in with immediate persistence: OK\r\nRapid changes during both animation phases use the last selected language: OK\r\nInstaller remains locked: OK\r\n");
  }finally{if(reopened!=null)reopened.w.Close();if(app.w!=null)app.w.Close();if(Directory.Exists(folder))Directory.Delete(folder,true);}}
  static void Pump(int milliseconds){
  var frame=new DispatcherFrame();var delay=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(milliseconds)};
@@ -177,6 +206,17 @@ class App {
  app.Scan();if(app.e.preset!=expected||app.L("presetOk").Text!=(expected==PresetKind.Missing?"×":"✓"))throw new Exception("Preset state: "+expected);
  if(BadgeColor(app.L("presetOk"))!=((SolidColorBrush)C(color)).Color)throw new Exception("Preset indicator color: "+expected);}
  static Color BadgeColor(TextBlock badge){return ((SolidColorBrush)((GeometryDrawing)((DrawingBrush)badge.Background).Drawing).Brush).Color;}
+ static void CheckReadiness(App app,bool ready){
+ if(app.L("status").Text!=app.t[ready?15:16]||app.L("dot").Text!=(ready?"✓":"−")||BadgeColor(app.L("dot"))!=((SolidColorBrush)C(ready?"#32762C":"#A46B17")).Color||(string)((ToolTip)app.L("status").ToolTip).Content!=app.L("status").Text)throw new Exception("Footer must show only readiness or missing resources");}
+ static void TestReadiness(App app){
+ var savedEngine=app.e;var savedLanguage=app.t;
+ try{foreach(var language in app.strings){app.t=language;
+ app.e=new Engine(""){valid=true,rs=true,installed=true,selected=true,preset=PresetKind.Original};app.Render();CheckReadiness(app,true);
+ app.e.hen=true;app.Render();CheckReadiness(app,true);app.e.preset=PresetKind.Modified;app.Render();CheckReadiness(app,true);
+ for(int missing=0;missing<5;missing++){
+ app.e=new Engine(""){valid=missing!=0,rs=missing!=1,installed=missing!=2,selected=missing!=3,preset=missing==4?PresetKind.Missing:PresetKind.Original};app.Render();CheckReadiness(app,false);}
+ app.OperationInfo("Changes saved / temporary error");CheckReadiness(app,false);}}
+ finally{app.e=savedEngine;app.t=savedLanguage;app.Render();}}
  static void CheckNeutral(App app){
  if(app.Indicators().Count()!=6||app.Indicators().Any(b=>b.Text!=""||BadgeColor(b)!=((SolidColorBrush)C("#515359")).Color))throw new Exception("All locked indicators must be gray and empty");}
  static void TestV11(){
@@ -203,7 +243,7 @@ class App {
  if((string)((ToolTip)app.B("reset").ToolTip).Content!=language[33]||app.L("tested").Text!=language[34]||!app.L("tested").Text.Contains("v1.2.0")||app.henrikoSubtitle.Text!=language[38]||(string)((ToolTip)app.henrikoPatreon.ToolTip).Content!=language[40]||(string)((ToolTip)app.henrikoWebsite.ToolTip).Content!=language[41])throw new Exception("New translations: "+language[0]);
  app.e.hen=false;app.Render();if(app.checks[1].Text!="−"||BadgeColor(app.checks[1])!=((SolidColorBrush)C("#A46B17")).Color||app.states[1].Text!=language[39])throw new Exception("Optional Henriko state: "+language[0]);
  app.e.hen=true;app.Render();if(app.checks[1].Text!="✓"||BadgeColor(app.checks[1])!=((SolidColorBrush)C("#32762C")).Color||app.states[1].Text!=language[5])throw new Exception("Detected Henriko state: "+language[0]);}
- app.e.hen=detectedHenriko;app.t=app.strings[1];app.Render();
+ app.e.hen=detectedHenriko;app.t=app.strings[1];app.Render();TestReadiness(app);
  string game=Path.Combine(folder,"game");Directory.CreateDirectory(game);
  File.Copy(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Project Kafei","Project Kafei.exe"),Path.Combine(game,"Project Kafei.exe"));
  app.path.Text=game;Pump(500);
@@ -211,12 +251,12 @@ class App {
  string preset=Path.Combine(game,"LightingTweaks.ini");byte[] custom=System.Text.Encoding.UTF8.GetBytes("damaged custom preset");
  if(!app.B("select").IsEnabled||(string)app.B("select").Content!="Install")throw new Exception("Missing preset must offer installation");
  app.B("select").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));for(int i=0;i<200&&app.busy;i++)Pump(25);
- if(app.busy||!File.ReadAllBytes(preset).SequenceEqual(Engine.Bytes("LightingTweaks.ini"))||(string)app.B("select").Content!="Remove")throw new Exception("Preset installation button");
+ if(app.busy||!File.ReadAllBytes(preset).SequenceEqual(Engine.Bytes("LightingTweaks.ini"))||(string)app.B("select").Content!="Remove")throw new Exception("Preset installation button");CheckReadiness(app,false);
  foreach(string config in app.e.ini)if(Engine.Get(config,"GENERAL","PresetPath")!=preset)throw new Exception("Installed preset must be selected");
  File.WriteAllBytes(preset,custom);File.AppendAllText(app.e.ini[0],"[STYLE]\r\nTheme=4\r\n");
  File.WriteAllText(app.e.ini[1],"[GENERAL]\r\nPresetPath=other.ini\r\n[STYLE]\r\nTheme=5\r\n");byte[] otherConfig=File.ReadAllBytes(app.e.ini[1]);app.Scan();
  app.B("select").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));for(int i=0;i<200&&app.busy;i++)Pump(25);
- if(app.busy||File.Exists(preset)||(string)app.B("select").Content!="Install"||Engine.Get(app.e.ini[0],"GENERAL","PresetPath")!=""||Engine.Get(app.e.ini[0],"STYLE","Theme")!="4"||!File.ReadAllBytes(app.e.ini[1]).SequenceEqual(otherConfig))throw new Exception("Preset removal must retain unrelated configuration");
+ if(app.busy||File.Exists(preset)||(string)app.B("select").Content!="Install"||Engine.Get(app.e.ini[0],"GENERAL","PresetPath")!=""||Engine.Get(app.e.ini[0],"STYLE","Theme")!="4"||!File.ReadAllBytes(app.e.ini[1]).SequenceEqual(otherConfig))throw new Exception("Preset removal must retain unrelated configuration");CheckReadiness(app,false);
  string removed=Directory.GetDirectories(app.e.store,"preset-remove-*").Single();var removalRows=File.ReadAllLines(Path.Combine(removed,"manifest.txt"));int removedIndex=Array.FindIndex(removalRows,row=>row.Split('|')[0]==preset);
  if(removedIndex<0||!File.ReadAllBytes(Path.Combine(removed,removedIndex+".bak")).SequenceEqual(custom))throw new Exception("Modified preset must be backed up before removal");
  foreach(string config in app.e.ini)File.Delete(config);app.Scan();File.WriteAllBytes(preset,custom);
@@ -247,12 +287,12 @@ class App {
  app.path.Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Project Kafei");Pump(500);app.w.UpdateLayout();Capture(app.w,"v1.3-preview.png");
  app.t=app.strings[0];app.Render();app.w.UpdateLayout();Capture(app.w,"v1.3-es-preview.png");app.t=app.strings[1];app.Render();
  detectedHenriko=app.e.hen;app.e.hen=false;app.Render();app.w.UpdateLayout();Capture(app.w,"v1.3-optional.png");app.e.hen=detectedHenriko;app.Render();
- var expectedSymbols=app.Indicators().Take(5).Select(b=>b.Text).ToArray();var expectedColors=app.Indicators().Take(5).Select(BadgeColor).ToArray();
+ var expectedSymbols=app.Indicators().Select(b=>b.Text).ToArray();var expectedColors=app.Indicators().Select(BadgeColor).ToArray();
  running=true;app.Watch();var body=(FrameworkElement)app.w.FindName("workspace");var blur=body.Effect as BlurEffect;var screen=(FrameworkElement)app.w.FindName("lockScreen");
  if(!app.locked||body.IsEnabled||blur==null||!blur.HasAnimatedProperties||!app.B("lang").IsEnabled)throw new Exception("ROM lock transition");CheckNeutral(app);
  Pump(160);if(blur.Radius<=0||blur.Radius>=10||screen.Opacity<=0||screen.Opacity>=1)throw new Exception("Lock must animate gradually");
  PumpUntil(()=>blur.Radius>=9.9&&screen.Opacity>=0.99);if(blur.Radius<9.9||screen.Opacity<0.99)throw new Exception("Completed lock animation: "+blur.Radius+" / "+screen.Opacity);Capture(app.w,"v1.3-blocked.png");
- running=false;app.Watch();if(!app.Indicators().Take(5).Select(b=>b.Text).SequenceEqual(expectedSymbols)||!app.Indicators().Take(5).Select(BadgeColor).SequenceEqual(expectedColors)||app.L("dot").Text=="")throw new Exception("Unlock must restore verification indicators immediately");PumpUntil(()=>body.Effect==null&&screen.Visibility==Visibility.Collapsed);
+ running=false;app.Watch();if(!app.Indicators().Select(b=>b.Text).SequenceEqual(expectedSymbols)||!app.Indicators().Select(BadgeColor).SequenceEqual(expectedColors))throw new Exception("Unlock must restore verification indicators immediately");PumpUntil(()=>body.Effect==null&&screen.Visibility==Visibility.Collapsed);
  if(app.locked||!body.IsEnabled||body.Effect!=null||screen.Visibility!=Visibility.Collapsed)throw new Exception("Return to launcher must unlock");
  running=true;app.Watch();Pump(120);running=false;app.Watch();Pump(100);running=true;app.Watch();PumpUntil(()=>((BlurEffect)body.Effect).Radius>=9.9&&screen.Opacity>=0.99);
  if(!app.locked||((BlurEffect)body.Effect).Radius<9.9||screen.Opacity<0.99)throw new Exception("Interrupted lock transition");

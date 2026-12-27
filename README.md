@@ -21,7 +21,7 @@ Download the ZIP from the [latest release](https://github.com/DeathSmurf/MM3D-OG
 - Missing Henriko textures are marked with an orange minus and “Optional”; detected textures keep the green check.
 - Yellow rebuild button with a black symbol, a press animation, and a fading “Rebuild preset” tooltip. The replaced preset is backed up.
 - Consistent dark tooltips with an amber border and a smooth fade-in throughout the interface.
-- Interface in 12 languages, with your preference saved between sessions.
+- Interface in 12 languages, with smooth text transitions and your preference saved between sessions.
 - Installation controls lock only while a ROM is running; the launcher can remain open. Closing the ROM unlocks the installer automatically.
 - Smooth blur and fade transitions, with the language selector still available during the lock.
 - Verification circles become gray and empty during the ROM lock, then recover their verification symbols and colors when it ends.
